@@ -1,0 +1,108 @@
+{
+  "bindings": [
+    { "modifiers": "none", "key": "f11", "action": "fullscreen" },
+    { "modifiers": "ctrl", "key": "/", "action": "help" },
+    { "modifiers": "ctrl_shift", "key": "/", "action": "help" },
+    { "modifiers": "ctrl", "key": "'", "action": "start_call" },
+    { "modifiers": "ctrl_shift", "key": "'", "action": "start_call" },
+    { "modifiers": "ctrl", "key": "enter", "action": "answer" },
+    { "modifiers": "alt", "key": "arrow_up", "action": "previous_channel" },
+    { "modifiers": "alt", "key": "arrow_down", "action": "next_channel" },
+    { "modifiers": "ctrl_alt", "key": "arrow_up", "action": "previous_server" },
+    { "modifiers": "ctrl_alt", "key": "arrow_down", "action": "next_server" },
+    { "modifiers": "ctrl", "key": "p", "action": "pins" },
+    { "modifiers": "ctrl", "key": "i", "action": "inbox" },
+    { "modifiers": "ctrl_shift", "key": "e", "action": "mark_top_inbox" },
+    { "modifiers": "ctrl", "key": "u", "action": "members" },
+    { "modifiers": "ctrl", "key": "e", "action": "emoji" },
+    { "modifiers": "ctrl", "key": "s", "action": "stickers" },
+    { "modifiers": "ctrl_shift", "key": "m", "action": "mute" },
+    { "modifiers": "ctrl_shift", "key": "d", "action": "deafen" },
+    { "modifiers": "ctrl_shift", "key": "u", "action": "upload" },
+    { "modifiers": "ctrl_shift", "key": "l", "action": "copy_link" },
+    { "modifiers": "ctrl_shift", "key": "n", "action": "join_server" },
+    { "modifiers": "ctrl_alt_shift", "key": "v", "action": "current_call" }
+  ],
+  "help": ["Open keyboard shortcut settings", "Ctrl + / or Ctrl + Shift + /"],
+  "groups": [
+    {
+      "heading": "Messages",
+      "description": "Use these shortcuts when a message has focus.",
+      "shortcuts": [
+        ["Edit your message", "E"],
+        ["Delete message", "Backspace or Delete"],
+        ["Open message menu", "Enter or Menu or Shift + F10"],
+        ["Focus previous or next message", "Up or Down"],
+        ["Move focus by a page of messages", "Page Up or Page Down"],
+        ["Focus first or last loaded message", "Home or End"],
+        ["Pin Message", "P"],
+        ["Add Reaction", "A or + or ="],
+        ["Reply", "R"],
+        ["Forward Message", "F"],
+        ["Open or Create Thread", "T"],
+        ["Copy focused message text", "C or Ctrl + C"],
+        ["Copy Message Link", "L"],
+        ["Mark Unread", "U or Alt + Enter"],
+        ["Return focus to the composer", "Esc"]
+      ]
+    },
+    {
+      "heading": "Navigation",
+      "shortcuts": [
+        ["Switch servers or go to Direct Messages", "Ctrl + Alt + Up or Ctrl + Alt + Down"],
+        ["Switch to the previous or next text channel or DM in the sidebar", "Alt + Up or Alt + Down"],
+        ["Go back or forward in conversation history", "Alt + Left or Alt + Right"],
+        ["Navigate to current call", "Ctrl + Shift + Alt + V"],
+        ["Toggle Quick Switcher", "Ctrl + K"],
+        ["Create or join a server", "Ctrl + Shift + N"]
+      ]
+    },
+    {
+      "heading": "Chat",
+      "shortcuts": [
+        ["Toggle pins popout", "Ctrl + P"],
+        ["Toggle inbox popout", "Ctrl + I"],
+        ["Mark top inbox channel read", "Ctrl + Shift + E"],
+        ["Toggle channel member list or voice text chat", "Ctrl + U"],
+        ["Toggle emoji picker", "Ctrl + E"],
+        ["Toggle GIF picker", "Ctrl + G"],
+        ["Toggle sticker picker", "Ctrl + S"],
+        ["Dismiss the open panel or mark the channel as read", "Esc or Shift + Page Down"],
+        ["Scroll the conversation or open inbox by a page", "Page Up or Page Down"],
+        ["Jump to the top of loaded history or to the newest message", "Home or End"],
+        ["Jump to oldest unread message", "Shift + Page Up"],
+        ["Start typing in the composer from the workspace", "Type anywhere"],
+        ["Focus the newest message from the composer", "Ctrl + Up"],
+        ["Edit your last message from an empty composer", "Up"],
+        ["Send a message", "Enter"],
+        ["Insert a line break in the composer", "Shift + Enter"],
+        ["Paste text or attachments into the composer", "Ctrl + V"],
+        ["Copy selected chat text", "Ctrl + C"],
+        ["Undo marking a channel as read in Inbox Unreads", "Ctrl + Z"],
+        ["Upload a file", "Ctrl + Shift + U"],
+        ["Copy channel link", "Ctrl + Shift + L"]
+      ]
+    },
+    {
+      "heading": "Voice and Video",
+      "shortcuts": [
+        ["Toggle mute", "Ctrl + Shift + M"],
+        ["Toggle deafen", "Ctrl + Shift + D"],
+        ["Answer incoming call", "Ctrl + Enter"],
+        ["Start a call in a DM or group DM", "Ctrl + ' or Ctrl + Shift + '"]
+      ]
+    },
+    {
+      "heading": "Miscellaneous",
+      "shortcuts": [
+        ["Focus conversation search", "Ctrl + F"],
+        ["Focus search without changing its channel filter", "Ctrl + Shift + F"],
+        ["Zoom in", "Ctrl + + or Ctrl + ="],
+        ["Zoom out", "Ctrl + - or Ctrl + _"],
+        ["Reset zoom to 100%", "Ctrl + 0"],
+        ["Turn off the active theme package", "Ctrl + Shift + T"],
+        ["Toggle fullscreen", "F11"]
+      ]
+    }
+  ]
+}

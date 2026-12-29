@@ -1,0 +1,30 @@
+<p align="center"><img src="assets/icons/app/icon.svg" width="96" alt=""></p>
+<h1 align="center">Gabbro</h1>
+<p align="center">A light desktop chat client for Discord, written in Rust. No web browser inside.</p>
+
+**Not made by, linked to or endorsed by Discord.** Discord is a trademark of Discord Inc. Its terms don't allow
+unofficial clients, and accounts have been banned for using them. Use this at your own risk, on an account you can lose.
+
+## What it does
+
+Servers, direct messages, friends, voice and video calls, and screen sharing up to 1440p. On our Windows test PC,
+sharing a 1080p 60 fps screen in a pretend call took 1.6% of the processor and 67 MB of memory.
+
+## Build it (Windows)
+
+You need Rust, Visual Studio's C++ tools and LLVM. `docs/building.md` has the details.
+
+```
+cargo build --release
+```
+
+The programs are `target/release/gabbro.exe` and `yapfast-plugins.exe`. Keep them side by side.
+
+## Credit and licence
+
+Gabbro is a changed version of [Yapfast](https://github.com/yapfast/yapfast), changed in December 2026: a new look,
+free fonts and icons, and reworked calls and screen sharing. Both are under the [GNU GPL v3](LICENSE) or later.
+
+Fonts: Hanken Grotesk and Red Hat Mono (SIL Open Font License), sized for this app. Emoji: Twemoji (CC BY 4.0).
+Icons: see [icons.md](docs/third-party/icons.md) and [icons-more.md](docs/third-party/icons-more.md).
+Licence texts are in `assets/licenses`.
