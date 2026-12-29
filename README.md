@@ -10,6 +10,12 @@ unofficial clients, and accounts have been banned for using them. Use this at yo
 Servers, direct messages, friends, voice and video calls, and screen sharing up to 1440p. On our Windows test PC,
 sharing a 1080p 60 fps screen in a pretend call took 1.6% of the processor and 67 MB of memory.
 
+## Download (Windows)
+
+Get the zip from [Releases](https://github.com/crckndev/gabbro/releases/latest), unzip the whole folder and start
+`gabbro.exe`. It needs 64-bit Windows and a processor with AVX2 (most PCs since about 2015). Windows may warn about
+it, because the program isn't signed.
+
 ## Build it (Windows)
 
 You need Rust, Visual Studio's C++ tools and LLVM. `docs/building.md` has the details.
