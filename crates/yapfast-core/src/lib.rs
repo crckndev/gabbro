@@ -57,6 +57,7 @@ pub mod encode;
 pub mod experiment;
 pub mod extras;
 pub mod dice;
+pub mod faces;
 pub mod fun_text;
 pub mod frames;
 mod glance;

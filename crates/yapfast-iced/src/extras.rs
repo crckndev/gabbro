@@ -100,6 +100,8 @@ extras! {
         later("Adds Server Info to servers' menus: the owner, dates, boosts, counts and your friends there."), true;
     SILENT_TOGGLE = "silent-message-toggle", later("SilentMessageToggle"),
         later("A bell in the message box that sends your next message without a ping."), false;
+    TEXT_FACES = "text-faces", later("TextFaces"),
+        later("Type ;shrug, ;lenny, ;tableflip, ;unflip, ;disapprove, ;bear, ;cry, ;happy, ;fight, ;sparkle, ;sunglasses or ;sleepy anywhere in a message."), true;
     TRANSLATE = "translate", later("Translate"),
         later("Adds Translate to messages' menus, which opens the message in Google Translate."), true;
     TYPING_INDICATOR = "typing-indicator", later("TypingIndicator"),
@@ -147,6 +149,7 @@ impl Extras {
         yapfast_core::extras::Flags {
             send_timestamps: self.on(SEND_TIMESTAMPS),
             fun_text: self.on(FUN_TEXT),
+            faces: self.on(TEXT_FACES),
             dice: self.on(QUICK_ROLL),
             anonymise_files: self.on(ANONYMISE_FILES),
             message_links: self.on(MESSAGE_LINKS),

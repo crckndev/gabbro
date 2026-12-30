@@ -15,6 +15,8 @@ pub struct Flags {
     pub fun_text: bool,
     /// `;roll 2d6` goes out as what was thrown (`dice`).
     pub dice: bool,
+    /// `;shrug` goes out as its face (`faces`).
+    pub faces: bool,
     /// Files go out under names that say nothing.
     pub anonymise_files: bool,
     /// Links to messages show what they lead to.

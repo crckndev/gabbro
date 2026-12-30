@@ -29,6 +29,9 @@ Plugins are built in: a message logger, a call timer, translate and more, each w
 
 **QuickRoll** throws for you: `;roll 2d20+3`, `;coin`, or `;8ball will I win?`.
 
+**TextFaces** draws faces anywhere in a message: `;shrug`, `;lenny`, `;tableflip`, `;unflip`, `;disapprove`, `;bear`,
+`;cry`, `;happy`, `;fight`, `;sparkle`, `;sunglasses` and `;sleepy`.
+
 These aren't in the 0.5.1 download yet, so build from source to use them.
 
 ## Download (Windows)
