@@ -249,8 +249,7 @@ Discord uses, goes in `#[cfg_attr(<that build>, allow(...))]`.
 The workspace tests exercise the plugin API, bridge and helper. The final
 plugin checks run Clippy and compile the tests for `yapfast-core` with
 `--no-default-features --features plugins`. This catches dependencies on
-features enabled by other workspace members. The [CI jobs](../CONTRIBUTING.md#pull-requests)
-split those checks across two runners. See [the measurement method](measurements/README.md#the-plugin-helper)
+features enabled by other workspace members. See [the measurement method](measurements/README.md#the-plugin-helper)
 for the separate plugin benchmarks.
 
 `scripts/check --matrix` adds the builds with Matrix, after those and one at

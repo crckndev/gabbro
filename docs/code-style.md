@@ -88,9 +88,7 @@ files fails that run. Apply Rust formatting with `cargo fmt --all` in the dev sh
 
 ## CI
 
-[CI](../.github/workflows/ci.yml) runs prek on tracked files for changes that require a build,
-the dependency checks (cargo-audit and cargo-machete), strict Clippy and the
-workspace tests on Linux in parallel. Prefer focused checks while working.
+No checks run on GitHub yet. Prefer focused checks while working.
 Run both dependency checks locally for dependency changes as described in
 [Contributing](../CONTRIBUTING.md#dependency-changes).
 Local `scripts/check --fast` checks Rust formatting, documentation links,
