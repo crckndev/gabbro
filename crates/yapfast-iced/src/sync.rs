@@ -232,20 +232,6 @@ impl App {
             // What's dragged may have gone, or moved to another place.
             self.sidebar.arranging = None;
         }
-        #[cfg_attr(
-            not(feature = "plugins"),
-            allow(unused_mut, reason = "only a plugin hides the banner")
-        )]
-        let mut head = crate::sidebar::side_header(&self.client.app);
-        // A plugin may hide the server's banner over the channel list
-        // (`sidebar.banner`); the header is as tall as without one.
-        #[cfg(feature = "plugins")]
-        if crate::plugins_ui::hides(
-            self.plugin_ui.as_deref(),
-            yapfast_core::plugins::ui::Part::SidebarBanner,
-        ) {
-            head.banner = None;
-        }
         // A theme's server tree: made after the rail and the sidebar's
         // rows, which it's made from.
         let tree = if tree {
@@ -258,6 +244,15 @@ impl App {
         }
         let state = self.client.state();
         let mut head = crate::sidebar::side_header(&self.client.app);
+        // A plugin may hide the server's banner over the channel list
+        // (`sidebar.banner`); the header is as tall as without one.
+        #[cfg(feature = "plugins")]
+        if crate::plugins_ui::hides(
+            self.plugin_ui.as_deref(),
+            yapfast_core::plugins::ui::Part::SidebarBanner,
+        ) {
+            head.banner = None;
+        }
         if !self.layout.prefs.boost_goal.unwrap_or(true) {
             head.boosts = None;
         }
