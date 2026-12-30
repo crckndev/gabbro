@@ -17,6 +17,8 @@ pub struct Flags {
     pub dice: bool,
     /// `;shrug` goes out as its face (`faces`).
     pub faces: bool,
+    /// `;in 10m pizza` goes out as a timer (`countdown`).
+    pub countdown: bool,
     /// Files go out under names that say nothing.
     pub anonymise_files: bool,
     /// Links to messages show what they lead to.

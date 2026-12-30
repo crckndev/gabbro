@@ -357,6 +357,13 @@ impl Application {
         {
             return self.plain_body(room, &drawn, kept);
         }
+        if self.state.extras.countdown
+            && Network::of(room) == Network::Discord
+            && let Some(counted) =
+                crate::countdown::counted(text, chrono::Utc::now().timestamp())
+        {
+            return self.plain_body(room, &counted, kept);
+        }
         // Dressed last, once mentions and emoji are written as they stay.
         if self.state.extras.fun_text
             && Network::of(room) == Network::Discord

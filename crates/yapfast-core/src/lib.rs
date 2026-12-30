@@ -56,6 +56,7 @@ pub mod encode;
 #[cfg(feature = "matrix")]
 pub mod experiment;
 pub mod extras;
+pub mod countdown;
 pub mod dice;
 pub mod faces;
 pub mod fun_text;

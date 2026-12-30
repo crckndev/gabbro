@@ -52,6 +52,8 @@ extras! {
         later("Counts your message's letters as you type, over the message box."), false;
     COPY_USER_URLS = "copy-user-urls", later("CopyUserURLs"),
         later("Adds Copy User URL to people's menus."), true;
+    COUNTDOWN = "countdown", later("Countdown"),
+        later("Send ;in 1h30m and some words, and everyone sees a timer counting down."), true;
     STAY_IN_CALLS = "disable-call-idle", later("DisableCallIdle"),
         later("A DM call you're alone in doesn't end after 3 minutes."), false;
     DOWNLOAD_ALL = "download-all", later("DownloadAllAttachments"),
@@ -149,6 +151,7 @@ impl Extras {
         yapfast_core::extras::Flags {
             send_timestamps: self.on(SEND_TIMESTAMPS),
             fun_text: self.on(FUN_TEXT),
+            countdown: self.on(COUNTDOWN),
             faces: self.on(TEXT_FACES),
             dice: self.on(QUICK_ROLL),
             anonymise_files: self.on(ANONYMISE_FILES),

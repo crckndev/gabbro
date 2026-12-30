@@ -32,6 +32,8 @@ Plugins are built in: a message logger, a call timer, translate and more, each w
 **TextFaces** draws faces anywhere in a message: `;shrug`, `;lenny`, `;tableflip`, `;unflip`, `;disapprove`, `;bear`,
 `;cry`, `;happy`, `;fight`, `;sparkle`, `;sunglasses` and `;sleepy`.
 
+**Countdown** sends a timer that counts down for everyone: `;in 10m pizza`, `;in 1h30m movie night`, `;in 3d holiday`.
+
 These aren't in the 0.5.1 download yet, so build from source to use them.
 
 ## Download (Windows)
