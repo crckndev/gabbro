@@ -70,12 +70,9 @@ pub fn open_person_menu(
     let state = &core.state;
     let mut choices = core.person_choices(user);
     // What their call offers too, where they're in one here.
-    #[cfg(feature = "discord")]
     let called = core
         .member_place(user)
         .and_then(|place| core.voice_place(place, user));
-    #[cfg(not(feature = "discord"))]
-    let called: Option<String> = None;
     if let Some(room) = &called {
         choices.extend(
             core.voice_person_choices(room, user)

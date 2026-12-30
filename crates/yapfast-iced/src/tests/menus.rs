@@ -818,9 +818,14 @@ fn a_menus_keys_pass_over_greyed_rows_and_clicks_on_them_do_nothing() {
 /// The member list's menu opened on `user` with the Lounge's chat open,
 /// where Dave, server muted, and Alice are in the call.
 fn lounge_member_menu(user: &str) -> (App, tempfile::TempDir) {
+    member_menu_in("discord:10:12", user)
+}
+
+/// The same with the channel `room` open.
+fn member_menu_in(room: &str, user: &str) -> (App, tempfile::TempDir) {
     let (mut app, folder) = super::preview();
     app.client.app = member_server(&["30"]);
-    app.client.app.state.selected = Some("discord:10:12".into());
+    app.client.app.state.selected = Some(room.into());
     let _ = app.sync();
     let _ = crate::person_menu::open_person_menu(
         &mut app,
@@ -892,6 +897,33 @@ fn a_members_menu_beside_a_voice_channel_ticks_and_changes_the_calls_rows() {
         )),
         "muted again, as the box shows"
     );
+}
+
+#[test]
+fn a_members_menu_in_a_text_channel_moderates_the_voice_channel_theyre_in() {
+    const VOICE: [&str; 4] = ["Server Mute", "Server Deafen", "Disconnect", "Move to"];
+    let (mut app, _folder) = member_menu_in("discord:10:11", "4");
+    let menu = app.win.menu.as_ref().expect("a menu");
+    for label in VOICE {
+        let row = menu.rows.iter().find(|row| row.label == label);
+        assert!(!row.expect(label).disabled, "{label} acts");
+    }
+    let _ = std::mem::take(&mut app.client.sent);
+    let disconnect = index(&app, "Disconnect");
+    let _ = app.update(Message::Menu(crate::menus::Event::Choose(disconnect)));
+    assert!(
+        app.client.sent.iter().any(|command| matches!(
+            command,
+            Command::Discord(DiscordCommand::Member { user, change, .. })
+                if user == "4" && *change == yapfast_core::chat::MemberChange::Move(None)
+        )),
+        "taken out of the Lounge"
+    );
+
+    // Cara is in no call, so there's nothing to moderate.
+    let (app, _folder) = member_menu_in("discord:10:11", "3");
+    let shown = rows(&app);
+    assert!(!shown.iter().any(|row| VOICE.contains(&row.0.as_str())));
 }
 
 #[test]
