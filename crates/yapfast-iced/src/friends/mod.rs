@@ -34,7 +34,6 @@ use crate::{
 pub mod requests;
 
 use requests::request_rows;
-pub use requests::waiting;
 
 /// A friend's row, and the list's room above its first.
 const ROW: f32 = 62.0;

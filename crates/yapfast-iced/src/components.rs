@@ -7,7 +7,7 @@
 //! opens its dropdown (`bot_select.rs`).
 
 use iced::{
-    Alignment, Element, Length, Padding, Point, Size,
+    Alignment, Element, Length, Point, Size,
     widget::{Space, column, container, row, text},
 };
 use yapfast_core::chat::{Beside, ButtonStyle, Card, CardButton, CardRow, ChatMessage, Placement};

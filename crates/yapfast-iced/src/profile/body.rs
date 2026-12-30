@@ -20,12 +20,12 @@ use super::{
 };
 use crate::{
     app::Message,
-    controls::{self, Kind, action, lit_style, placed},
+    controls::{self, Kind, action, placed},
     fonts::{BOLD, MEDIUM, REGULAR, SEMIBOLD},
     looks::{self, Chip},
     markdown, paint,
     pictures::{Icon, Mark},
-    style::{corners, faded, hex, rounded},
+    style::{corners, hex, rounded},
     theme::rgb,
     widgets::{Above, Fold, Pic},
 };
@@ -1584,7 +1584,6 @@ fn mutual_line<'a>(
 ) -> Element<'a, Message> {
     let look = &shown.look;
     let profile = look.profile();
-    let panel = mode == Mode::Docked;
     // One count alone is written larger than two side by side.
     let ink2 = inks.link;
     let size = if profile.friends.is_empty() || profile.servers.is_empty() {

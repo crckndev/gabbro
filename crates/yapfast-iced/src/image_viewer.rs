@@ -20,7 +20,7 @@ use std::{
 
 use iced::{
     Alignment, Color, Element, Length, Padding, Size, Task,
-    widget::{Space, button, container, row, text},
+    widget::{Space, container, row, text},
 };
 use yapfast_core::{
     application::{Action, AppState},
@@ -36,8 +36,6 @@ use crate::{
     media_zoom::{self, PictureZoom},
     menus::{Menu, MenuAct, MenuRow},
     pictures::Icon,
-    style::rounded,
-    viewer::{GROUND, Viewer},
     widgets::RightPress,
 };
 
@@ -114,7 +112,6 @@ struct Waiting {
 }
 
 struct Avatar {
-    title: String,
     preview: String,
     url: String,
     opened: Instant,
@@ -214,7 +211,7 @@ impl Viewed {
                     return self.update(Event::Step(to as isize - from as isize), cx);
                 }
             }
-            Event::OpenAvatar(title, preview) => {
+            Event::OpenAvatar(_, preview) => {
                 self.close_avatar(cx);
                 if cx.state().viewer.is_some() {
                     cx.dispatch(Action::CloseImage);
@@ -225,7 +222,6 @@ impl Viewed {
                 let waited = cx.state().preview;
                 cx.dispatch(Action::LoadPicturesFirst(vec![url.clone()]));
                 self.avatar = Some(Avatar {
-                    title,
                     preview,
                     url,
                     opened,

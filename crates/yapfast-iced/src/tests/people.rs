@@ -489,7 +489,7 @@ fn requests_list_someone_once_with_their_message() {
         }));
     });
     // Lena's friend request and message are one request.
-    assert_eq!(friends::waiting(app.client.state()), 1);
+    assert_eq!(friends::requests::waiting(app.client.state()), 1);
     dm_screen(&mut app, DmScreen::Requests);
     assert!(shows(&app, "REQUESTS — 1"));
     assert!(shows(&app, "Sent you a friend request and a message"));

@@ -17,7 +17,7 @@ use crate::{
     timeline::EmbedText,
 };
 
-use super::{EMBED_BAR, EMBED_WIDTH, PICTURE_RADIUS, THUMBNAIL};
+use super::{EMBED_BAR, EMBED_WIDTH, THUMBNAIL};
 use yapfast_core::i18n::{self, tr};
 
 /// A card whose embeds this account may remove, with Discord's `×` past its

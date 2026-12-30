@@ -35,7 +35,7 @@ use yapfast_core::{
     chat::{CustomEmoji, EmojiSet, Permission, SettingsSection},
     emoji as names,
     emoji::discord::{self, Known},
-    i18n::{self, tr},
+    i18n::tr,
 };
 
 use super::{
@@ -308,7 +308,7 @@ impl Mark {
 }
 
 pub enum Item {
-    Heading(String),
+    Heading,
     Cell {
         face: Face,
         usable: bool,
@@ -638,7 +638,7 @@ impl Picker {
                 headings.insert(grid.tiles.len(), grid.sections.len());
                 grid.place(
                     Rectangle::new(iced::Point::new(0.0, top), Size::new(width, HEADING)),
-                    Item::Heading(name.clone()),
+                    Item::Heading,
                 );
                 grid.sections.push(kit::Section {
                     top: start,
@@ -899,7 +899,7 @@ impl Picker {
         let tab = self.emoji.as_ref()?;
         match &tab.grid.tiles.get(index)?.item {
             Item::Cell { face, usable, .. } => Some((face, *usable)),
-            Item::Heading(_) => None,
+            Item::Heading => None,
         }
     }
 
@@ -993,7 +993,7 @@ impl Picker {
     pub(super) fn emoji_starred(&self, index: usize) -> Option<bool> {
         match &self.emoji.as_ref()?.grid.tiles.get(index)?.item {
             Item::Cell { favorite, .. } => Some(*favorite),
-            Item::Heading(_) => None,
+            Item::Heading => None,
         }
     }
 
@@ -1069,7 +1069,7 @@ impl<'a> View<'a> {
             .filter(|_| picker.pointed)
             .and_then(|index| match &tab.grid.tiles.get(index)?.item {
                 Item::Cell { face, .. } => Some(face.title()),
-                Item::Heading(_) => None,
+                Item::Heading => None,
             })
             .unwrap_or_else(|| {
                 match picker.target {
@@ -1206,7 +1206,7 @@ impl<'a> View<'a> {
         let rows = tab
             .grid
             .rows_for(tiles, picker.built, |index, item, _| match item {
-                Item::Heading(_) => tab
+                Item::Heading => tab
                     .headings
                     .get(&index)
                     .and_then(|section| heading(*section))
@@ -1279,7 +1279,7 @@ impl<'a> View<'a> {
                     from,
                     ..
                 } => Some((face, *favorite, *from)),
-                Item::Heading(_) => None,
+                Item::Heading => None,
             });
         let foot = pointed.map(|(face, favorite, from)| {
             let from = from.and_then(|place| {
@@ -1336,7 +1336,7 @@ fn emoji_range_keeps_whole_rows_and_absolute_indices_across_headings() {
         let y = tab.grid.height;
         tab.grid.place(
             Rectangle::new(iced::Point::new(0.0, y), Size::new(2.0 * CELL, HEADING)),
-            Item::Heading(String::new()),
+            Item::Heading,
         );
         for row in 0..8 {
             for x in [0.0, CELL] {

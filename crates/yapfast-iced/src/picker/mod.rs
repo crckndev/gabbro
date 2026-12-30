@@ -20,7 +20,7 @@ mod stickers;
 
 pub use emoji::drawn;
 use iced::{
-    Color, Element, Length, Padding, Point, Size, Task,
+    Color, Element, Length, Point, Size, Task,
     widget::{column, container, operation, scrollable::AbsoluteOffset, scrollable::Viewport},
 };
 use yapfast_core::{application::Action, i18n::tr};

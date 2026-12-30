@@ -14,7 +14,7 @@ use iced::{
 use super::{Event, Tab};
 use crate::{
     app::Message,
-    controls::{bar, lights, lit_style},
+    controls::{bar, lights},
     field::{self, Draft, Field},
     fonts::{MEDIUM, REGULAR, SEMIBOLD},
     look::Look,

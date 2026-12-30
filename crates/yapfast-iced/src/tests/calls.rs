@@ -7,7 +7,7 @@
 //! grip resizing it, the call's own order under its channel, and a tile
 //! popped out into a window of its own.
 
-use iced::{Point, Rectangle, Size};
+use iced::{Point, Size};
 use yapfast_core::{
     application::{Action, Navigation},
     noise::Suppressor,

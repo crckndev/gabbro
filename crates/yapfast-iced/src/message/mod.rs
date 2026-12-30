@@ -51,8 +51,6 @@ pub use reaction_chips::reacts;
 const HEADER_LINE: f32 = 18.0;
 const HEADER_GAP: f32 = 4.0;
 const HEADER_AVATAR: f32 = 16.0;
-/// A custom emoji's picture on a reply's quote line.
-const REPLY_EMOJI: u32 = 16;
 /// An embed at its widest, its bar and its thumbnail at its widest.
 const EMBED_WIDTH: f32 = 432.0;
 const EMBED_BAR: f32 = 4.0;
@@ -65,8 +63,6 @@ const THREAD_WIDTH: f32 = 480.0;
 /// A file's card at its widest, and its icon.
 pub(crate) const FILE_CARD_WIDTH: f32 = 432.0;
 const FILE_ICON: u32 = 30;
-/// An embed's padding across, around its text and pictures.
-const EMBED_PADDING: f32 = 4.0 + 12.0 + 16.0;
 /// A custom emoji's picture on a reaction's chip.
 const REACTION_EMOJI: u32 = 20;
 /// A picture's corners in a message.

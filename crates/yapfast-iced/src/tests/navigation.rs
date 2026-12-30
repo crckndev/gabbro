@@ -738,7 +738,7 @@ fn account_card_at(app: &App, width: f32) -> iced_test::Simulator<'_, Message> {
     iced_test::Simulator::with_size(
         iced::Settings::default(),
         iced::Size::new(width, crate::account::HEIGHT + crate::account::INSET),
-        crate::account::view(app.ctx()),
+        crate::account::view_under(app.ctx(), None),
     )
 }
 

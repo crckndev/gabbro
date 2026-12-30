@@ -325,13 +325,8 @@ fn account_ground(theme: &crate::theme::Theme) -> iced::Color {
 /// The card, inset from the rail's and the sidebar's edges: the avatar,
 /// the name over its status line, then the mic, the headphones and
 /// Settings. As Discord's, the buttons keep their carets at every width
-/// and the name is cut with "…" to what they leave.
-pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
-    view_under(ctx, None)
-}
-
-/// The card under the call's panel `over` it, both in one box, as Discord
-/// has them in a call.
+/// and the name is cut with "…" to what they leave. In a call its panel is
+/// `over` the card, both in one box, as Discord has them.
 pub fn view_under<'a>(
     ctx: crate::ctx::Ctx<'a>,
     over: Option<Element<'a, Message>>,

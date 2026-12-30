@@ -33,7 +33,7 @@ mod connected_apps;
 pub use connected_apps::{AppsEvent, AppsView};
 mod discord;
 mod extras;
-pub use extras::{ExtrasEvent, ExtrasPage, keep as keep_extras};
+pub use extras::{ExtrasEvent, ExtrasPage};
 mod games;
 pub use games::{block_game, open_detected_games_menu};
 mod language_time;

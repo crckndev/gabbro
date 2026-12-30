@@ -18,10 +18,10 @@ use super::{
 };
 use crate::{
     app::Message,
-    controls::{Kind, action, lit_style, placed},
+    controls::{Kind, action, placed},
     fonts::{BOLD, MEDIUM, SEMIBOLD},
     pictures::{Icon, Mark, initials},
-    style::{faded, rounded, scrollbar},
+    style::{rounded, scrollbar},
     theme::rgb,
     widgets::Pic,
 };

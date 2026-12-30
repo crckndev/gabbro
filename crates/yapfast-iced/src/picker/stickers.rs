@@ -52,7 +52,7 @@ pub enum Mark {
 }
 
 pub enum Item {
-    Heading(String),
+    Heading,
     Sticker {
         id: String,
         name: String,
@@ -228,7 +228,7 @@ impl Picker {
                 headings.insert(grid.tiles.len(), grid.sections.len());
                 grid.place(
                     Rectangle::new(iced::Point::new(0.0, top), Size::new(width, HEADING)),
-                    Item::Heading(collection.name.to_owned()),
+                    Item::Heading,
                 );
                 top += HEADING;
             }
@@ -314,7 +314,7 @@ impl Picker {
             match &tab.grid.tiles[index].item {
                 Item::Sticker { picture, .. } => add(picture),
                 Item::Add => {}
-                Item::Heading(_) => {
+                Item::Heading => {
                     if let Some(&section) = tab.headings.get(&index)
                         && let Mark::Sticker(url) = &tab.grid.sections[section].mark
                     {
@@ -344,7 +344,7 @@ impl Picker {
     pub(super) fn sticker_starred(&self, index: usize) -> Option<bool> {
         match self.sticker_item(index)? {
             Item::Sticker { favorite, .. } => Some(*favorite),
-            Item::Heading(_) | Item::Add => None,
+            Item::Heading | Item::Add => None,
         }
     }
 
@@ -417,7 +417,7 @@ impl<'a> View<'a> {
             .filter(|_| picker.pointed)
             .and_then(|index| match &tab.grid.tiles.get(index)?.item {
                 Item::Sticker { name, .. } => Some(name.as_str()),
-                Item::Heading(_) | Item::Add => None,
+                Item::Heading | Item::Add => None,
             })
             .unwrap_or(tr("Find the perfect sticker"));
         let header = kit::header(
@@ -477,7 +477,7 @@ impl<'a> View<'a> {
         let rows = tab
             .grid
             .rows(picker.scroll, picker.built, |index, item, _| match item {
-                Item::Heading(_) => tab
+                Item::Heading => tab
                     .headings
                     .get(&index)
                     .and_then(|section| heading(*section))
@@ -548,7 +548,7 @@ impl<'a> View<'a> {
                     from,
                     ..
                 } => Some((name, picture, *favorite, *from)),
-                Item::Heading(_) | Item::Add => None,
+                Item::Heading | Item::Add => None,
             });
         let foot = pointed.map(|(name, picture, favorite, from)| {
             let from = from.and_then(|place| {

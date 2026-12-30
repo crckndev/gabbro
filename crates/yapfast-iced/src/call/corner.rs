@@ -19,10 +19,9 @@ use super::{
 use crate::{
     app::{App, Message},
     controls,
-    fonts::BOLD,
     header,
     pictures::Icon,
-    tile::{self, GLASS, NOTE},
+    tile::{GLASS, NOTE},
     viewer::Viewer,
     widgets::Hover,
 };

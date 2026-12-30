@@ -90,16 +90,6 @@ pub fn activity_card_view<'a>(
     card_view(ctx, activity, inks, menu, big, bot)
 }
 
-/// The account menu uses the same card as a profile, without its menu:
-/// the time runs in green beside the kind's icon there too.
-pub fn account_activity_view<'a>(
-    ctx: crate::ctx::Ctx<'a>,
-    activity: &'a ActivityLook,
-    inks: &Inks,
-) -> Element<'a, Message> {
-    card_view(ctx, activity, inks, None, false, false)
-}
-
 fn card_view<'a>(
     ctx: crate::ctx::Ctx<'a>,
     activity: &'a ActivityLook,

@@ -19,7 +19,7 @@ use yapfast_core::{
 
 use crate::{
     app::{App, Message, key, point},
-    controls::{self, bar, lit_style},
+    controls::{self, bar},
     ctx::Ctx,
     fonts::{MEDIUM, REGULAR, SEMIBOLD},
     header,

@@ -20,7 +20,7 @@ use yapfast_core::{
 
 use crate::{
     app::{App, Message},
-    controls::{self, lit_style},
+    controls::{self},
     fonts::{MEDIUM, SEMIBOLD},
     looks::Status,
     markdown::{self, Body},

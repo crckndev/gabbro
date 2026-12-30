@@ -4,7 +4,7 @@
 //! colours of Discord's dark theme whichever the window has.
 
 use iced::{
-    Alignment, Border, Color, Element, Length, Padding, Rectangle, Shadow, Size, Vector,
+    Alignment, Border, Color, Element, Length, Padding, Shadow, Size, Vector,
     widget::{Space, button, column, container, rich_text, row, span, stack, text, text_input},
 };
 use yapfast_core::{

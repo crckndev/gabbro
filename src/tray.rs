@@ -34,8 +34,16 @@ pub fn take_activation_token() -> Option<String> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Choice {
     Open,
+    #[cfg_attr(
+        not(target_os = "linux"),
+        allow(dead_code, reason = "Linux's menu alone has it")
+    )]
     Disconnect,
     CheckForUpdates,
+    #[cfg_attr(
+        not(target_os = "linux"),
+        allow(dead_code, reason = "Linux's menu alone has it")
+    )]
     Restart,
     Quit,
     /// The Windows menu's, as Discord's: the microphone and the sound off or

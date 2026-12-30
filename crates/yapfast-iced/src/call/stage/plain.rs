@@ -1358,7 +1358,6 @@ fn tile(
     part: Part,
     awake: bool,
 ) -> Element<'_, Message> {
-    let theme = &app.theme;
     let voice = &app.client.state().voice;
     let radius = match part {
         Part::Large { square: true } => 0.0,

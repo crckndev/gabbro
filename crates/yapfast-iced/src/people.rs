@@ -9,7 +9,7 @@ use std::{borrow::Cow, collections::HashMap};
 
 use iced::{
     Alignment, Color, Element, Font, Length,
-    widget::{Space, button, column, container, row, text, tooltip},
+    widget::{Space, column, container, row, text, tooltip},
 };
 use yapfast_core::i18n::tr;
 use yapfast_core::themes::content::{NameColours, Names};
@@ -17,9 +17,9 @@ use yapfast_core::{application::AppState, chat::ChatRoom};
 
 use crate::{
     app::Message,
-    controls::{self, ink_style},
+    controls::{self},
     elide::elide,
-    fonts::{BOLD, MEDIUM, REGULAR, shown_name, style_font},
+    fonts::{BOLD, MEDIUM, shown_name, style_font},
     looks::{NameLook, Status},
     pictures::{Face, Icon},
     style::faded,

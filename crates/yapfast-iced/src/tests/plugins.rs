@@ -1518,20 +1518,8 @@ fn the_replaced_parts_rows_and_the_last_two_sizes_apply() {
     assert_eq!(crate::timeline::row_gap(), 3.0, "half above, half under");
     assert_eq!(crate::sidebar::channel_row(), 40.0);
 
-    let row = |choice: C, label: &'static str| crate::menus::MenuRow {
-        act: MenuAct::Place(choice),
-        label: label.into(),
-        icon: None,
-        danger: false,
-        separated: false,
-        disabled: false,
-        subtitle: None,
-        check: Default::default(),
-        key: String::new(),
-        submenu: Vec::new(),
-        side: Vec::new(),
-        shortcut: None,
-        click: None,
+    let row = |choice: C, label: &'static str| {
+        crate::menus::MenuRow::plain(MenuAct::Place(choice), label)
     };
     let mut rows = vec![
         row(C::MarkRead, "Mark As Read"),

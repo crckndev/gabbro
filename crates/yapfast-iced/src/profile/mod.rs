@@ -856,10 +856,6 @@ fn make_shown(
     (Some(made), true)
 }
 
-/// How far a card's frame reaches past its sides; the account's popover
-/// keeps that far from the window's edge so the frame shows whole.
-pub(crate) const CARD_FRAME_SIDE: f32 = cosmetic::FRAME_SIDE;
-
 /// The account's own card with `menus` under it, and how wide it is.
 pub(crate) fn account_card<'a>(
     ctx: crate::ctx::Ctx<'a>,

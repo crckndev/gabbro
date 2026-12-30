@@ -468,14 +468,6 @@ pub enum Shortcut {
 }
 
 impl Shortcut {
-    /// What the row shows.
-    pub fn label(self) -> String {
-        match self {
-            Self::Char(c) => c.to_uppercase().collect(),
-            Self::Delete => tr("Del").into(),
-        }
-    }
-
     /// Whether `key` is this one.
     pub fn pressed(self, key: &keyboard::Key) -> bool {
         match (self, key.as_ref()) {

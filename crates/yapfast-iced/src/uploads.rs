@@ -15,7 +15,7 @@ use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use iced::{
     Alignment, Border, Color, Element, Length, Padding, Size, Task,
-    widget::{button, column, container, row, stack, text},
+    widget::{column, container, row, stack, text},
 };
 use yapfast_core::{
     application::Action,
@@ -27,8 +27,8 @@ use crate::{
     after,
     app::{App, Message},
     composer::{self, Event as Write, Writing},
-    controls::{self, lit_style},
-    fonts::{BOLD, MEDIUM},
+    controls::{self},
+    fonts::BOLD,
     media::{Fit, Shot},
     pictures::Icon,
     style::{card_shadow, rounded},

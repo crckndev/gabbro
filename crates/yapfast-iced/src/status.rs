@@ -7,7 +7,6 @@
 //! Manage Accounts (`accounts`). The dialog sets the custom status: an emoji
 //! from the picker, words, and when it clears.
 
-use std::sync::Arc;
 
 use iced::{
     Alignment, Element, Length, Padding, Point, Task,
@@ -15,34 +14,26 @@ use iced::{
 };
 use yapfast_core::{
     application::{Action, AppState, ClearAfter},
-    chat::{AccountPresence, Activities, DiscordAccount},
+    chat::{AccountPresence, DiscordAccount},
     i18n::{self, later, tr},
 };
 
 use crate::{
-    app::{App, Message},
-    controls::{self, Check, Item, Kind, Light, action, placed},
+    app::Message,
+    controls::{self, Kind, action},
     ctx::{Ctx, Cx, Focus, Request},
     dialog::dialog,
     fonts::BOLD,
     form,
-    people::StatusInk,
     pictures::{Icon, Mark},
-    style::{corners, hex, rounded},
-    theme::rgb,
+    style::rounded,
     widgets::{Anchor, Pic, Place},
 };
 
-/// The popover's width, its banner's height, its rows' and its status
-/// dot's, the dialog's width, and its field's id.
-const POPOVER: f32 = 300.0;
-const BANNER: f32 = 80.0;
+/// A row's height and the dialog's width.
 const ROW: f32 = 40.0;
-const DOT: f32 = 20.0;
 const DIALOG: f32 = 460.0;
-/// The accounts' list's width, the gap between it and the card, how far the
-/// card goes on past its rows (its padding and their group's), and how long
-/// the list stays open after the pointer leaves both the row and the list.
+/// The accounts' list's width.
 const FLYOUT: f32 = 220.0;
 /// The statuses' menu, and a row of the popover's blocks with the line and
 /// room between two.
@@ -58,8 +49,7 @@ const TIMES: [(&str, u32); 6] = [
 ];
 const MENU_ROW: f32 = 32.0;
 const MENU_GAP: f32 = 17.0;
-const FLYOUT_GAP: f32 = 4.0;
-const FLYOUT_REACH: f32 = 24.0;
+/// How long a list stays open after the pointer leaves both its row and it.
 const FLYOUT_CLOSE_DELAY: std::time::Duration = std::time::Duration::from_millis(180);
 pub const FIELD: &str = "status-text";
 /// What Clear After offers, as minutes where it's a time.
@@ -442,7 +432,6 @@ pub fn popover_view<'a>(status: &'a Status, cx: Ctx<'a>) -> Option<Element<'a, M
 impl<'a> View<'a> {
     fn popover(self) -> Option<Element<'a, Message>> {
         let popover = self.s.popover.as_ref()?;
-        let theme = self.cx.look.theme;
         let state = self.cx.state;
         let (_, shown) = self.cx.profiles.account.as_ref()?;
         let inks = crate::profile::inks(self.cx, &shown.look, crate::profile::Mode::Account);
