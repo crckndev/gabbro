@@ -56,6 +56,7 @@ pub mod encode;
 #[cfg(feature = "matrix")]
 pub mod experiment;
 pub mod extras;
+pub mod fun_text;
 pub mod frames;
 mod glance;
 pub mod i18n;

@@ -11,6 +11,8 @@ pub struct Flags {
     /// A time in backticks goes out as Discord's timestamp, which everyone
     /// reads in their own time zone.
     pub send_timestamps: bool,
+    /// `;mock hello` goes out as `hElLo` (`fun_text`).
+    pub fun_text: bool,
     /// Files go out under names that say nothing.
     pub anonymise_files: bool,
     /// Links to messages show what they lead to.

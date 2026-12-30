@@ -10,6 +10,21 @@ unofficial clients, and accounts have been banned for using them. Use this at yo
 Servers, direct messages, friends, voice and video calls, and screen sharing up to 1440p. On our Windows test PC,
 sharing a 1080p 60 fps screen in a pretend call took 1.6% of the processor and 67 MB of memory.
 
+Plugins are built in: a message logger, a call timer, translate and more, each with a switch in Settings. The newest is
+**FunText**. Start a message with one of these and it goes out that way:
+
+| You type | They see |
+| --- | --- |
+| `;mock hello there` | hElLo ThErE |
+| `;tiny hello there` | ʜᴇʟʟᴏ ᴛʜᴇʀᴇ |
+| `;wide hello there` | ｈｅｌｌｏ　ｔｈｅｒｅ |
+| `;fancy hello there` | 𝓱𝓮𝓵𝓵𝓸 𝓽𝓱𝓮𝓻𝓮 |
+| `;bubble hello there` | ⓗⓔⓛⓛⓞ ⓣⓗⓔⓡⓔ |
+| `;flip hello there` | ǝɹǝɥʇ ollǝɥ |
+| `;clap hello there` | hello 👏 there |
+
+FunText isn't in the 0.5.1 download yet, so build from source to use it.
+
 ## Download (Windows)
 
 Get the zip from [Releases](https://github.com/crckndev/gabbro/releases/latest), unzip the whole folder and start

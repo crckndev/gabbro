@@ -60,6 +60,8 @@ extras! {
         later("Send emoji from any server, anywhere: they go out as small pictures. Emoji only."), false;
     FRIEND_CODES = "friend-codes", later("FriendCodes"),
         later("Links that add you as a friend, made on the Add Friend page."), true;
+    FUN_TEXT = "fun-text", later("FunText"),
+        later("Start a message with ;mock, ;tiny, ;wide, ;fancy, ;bubble, ;flip or ;clap and it goes out that way."), true;
     ACTIVITY_TOGGLE = "game-activity-toggle", later("GameActivityToggle"),
         later("A button by the microphone that shows or hides the game you're playing."), false;
     HIDE_SERVERS = "hide-servers", later("HideServers"),
@@ -142,6 +144,7 @@ impl Extras {
     pub fn flags(&self) -> yapfast_core::extras::Flags {
         yapfast_core::extras::Flags {
             send_timestamps: self.on(SEND_TIMESTAMPS),
+            fun_text: self.on(FUN_TEXT),
             anonymise_files: self.on(ANONYMISE_FILES),
             message_links: self.on(MESSAGE_LINKS),
             relationships: self.on(RELATIONSHIPS),
