@@ -82,6 +82,8 @@ extras! {
         later("Takes away the red number of waiting friend requests."), false;
     ONE_PING = "one-ping-per-dm", later("OnePingPerDM"),
         later("A DM makes a sound for its first unread message only."), false;
+    QUICK_ROLL = "quick-roll", later("QuickRoll"),
+        later("Send ;roll 2d6, ;coin or ;8ball and a question, and everyone sees what came of it."), true;
     QUICK_REPLY = "quick-reply", later("QuickReply"),
         later("Ctrl+Up and Ctrl+Down choose the message you reply to. With Shift, the one you edit."), true;
     NO_QUESTS = "questify", later("Questify"),
@@ -145,6 +147,7 @@ impl Extras {
         yapfast_core::extras::Flags {
             send_timestamps: self.on(SEND_TIMESTAMPS),
             fun_text: self.on(FUN_TEXT),
+            dice: self.on(QUICK_ROLL),
             anonymise_files: self.on(ANONYMISE_FILES),
             message_links: self.on(MESSAGE_LINKS),
             relationships: self.on(RELATIONSHIPS),

@@ -345,6 +345,12 @@ impl Application {
     /// `kept` are mentioned too, after the room's own candidates, so a name
     /// both know goes to the room's.
     pub(super) fn outgoing_body(&self, room: &str, text: &str, kept: Vec<Candidate>) -> String {
+        if self.state.extras.dice
+            && Network::of(room) == Network::Discord
+            && let Some(thrown) = crate::dice::thrown(text)
+        {
+            return self.plain_body(room, &thrown, kept);
+        }
         // Dressed last, once mentions and emoji are written as they stay.
         if self.state.extras.fun_text
             && Network::of(room) == Network::Discord

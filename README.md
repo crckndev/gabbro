@@ -27,7 +27,9 @@ Plugins are built in: a message logger, a call timer, translate and more, each w
 | `;space hello there` | h e l l o   t h e r e |
 | `;spoiler hello there` | every letter hidden until it's clicked |
 
-FunText isn't in the 0.5.1 download yet, so build from source to use it.
+**QuickRoll** throws for you: `;roll 2d20+3`, `;coin`, or `;8ball will I win?`.
+
+These aren't in the 0.5.1 download yet, so build from source to use them.
 
 ## Download (Windows)
 

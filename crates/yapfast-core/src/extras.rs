@@ -13,6 +13,8 @@ pub struct Flags {
     pub send_timestamps: bool,
     /// `;mock hello` goes out as `hElLo` (`fun_text`).
     pub fun_text: bool,
+    /// `;roll 2d6` goes out as what was thrown (`dice`).
+    pub dice: bool,
     /// Files go out under names that say nothing.
     pub anonymise_files: bool,
     /// Links to messages show what they lead to.
