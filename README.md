@@ -22,6 +22,10 @@ Plugins are built in: a message logger, a call timer, translate and more, each w
 | `;bubble hello there` | ⓗⓔⓛⓛⓞ ⓣⓗⓔⓡⓔ |
 | `;flip hello there` | ǝɹǝɥʇ ollǝɥ |
 | `;clap hello there` | hello 👏 there |
+| `;leet hello there` | h3ll0 7h3r3 |
+| `;reverse hello there` | ereht olleh |
+| `;space hello there` | h e l l o   t h e r e |
+| `;spoiler hello there` | every letter hidden until it's clicked |
 
 FunText isn't in the 0.5.1 download yet, so build from source to use it.
 

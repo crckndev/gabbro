@@ -61,7 +61,7 @@ extras! {
     FRIEND_CODES = "friend-codes", later("FriendCodes"),
         later("Links that add you as a friend, made on the Add Friend page."), true;
     FUN_TEXT = "fun-text", later("FunText"),
-        later("Start a message with ;mock, ;tiny, ;wide, ;fancy, ;bubble, ;flip or ;clap and it goes out that way."), true;
+        later("Start a message with ;mock, ;tiny, ;wide, ;fancy, ;bubble, ;flip, ;clap, ;leet, ;reverse, ;space or ;spoiler and it goes out that way."), true;
     ACTIVITY_TOGGLE = "game-activity-toggle", later("GameActivityToggle"),
         later("A button by the microphone that shows or hides the game you're playing."), false;
     HIDE_SERVERS = "hide-servers", later("HideServers"),

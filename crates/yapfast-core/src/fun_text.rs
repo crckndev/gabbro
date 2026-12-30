@@ -18,9 +18,17 @@ pub enum Style {
     Flip,
     /// `hello 👏 there`
     Clap,
+    /// `h3ll0`
+    Leet,
+    /// `olleh`
+    Reverse,
+    /// `h e l l o`
+    Space,
+    /// Each letter hidden on its own, to be clicked open.
+    Spoiler,
 }
 
-const STYLES: [(&str, Style); 7] = [
+const STYLES: [(&str, Style); 11] = [
     ("mock", Style::Mock),
     ("tiny", Style::Tiny),
     ("wide", Style::Wide),
@@ -28,6 +36,10 @@ const STYLES: [(&str, Style); 7] = [
     ("bubble", Style::Bubble),
     ("flip", Style::Flip),
     ("clap", Style::Clap),
+    ("leet", Style::Leet),
+    ("reverse", Style::Reverse),
+    ("space", Style::Space),
+    ("spoiler", Style::Spoiler),
 ];
 
 /// Discord's longest message without Nitro.
@@ -48,7 +60,7 @@ pub fn asked(text: &str) -> Option<(Style, &str)> {
 pub fn dressed(style: Style, text: &str) -> String {
     let mut pieces = pieces(text);
     let mut upper = false;
-    if style == Style::Flip {
+    if matches!(style, Style::Flip | Style::Reverse) {
         pieces.reverse();
     }
     let mut out = String::with_capacity(text.len() * 2);
@@ -76,6 +88,25 @@ pub fn dressed(style: Style, text: &str) -> String {
             Style::Fancy => out.extend(words.chars().map(fancy)),
             Style::Bubble => out.extend(words.chars().map(bubble)),
             Style::Flip => out.extend(words.chars().rev().map(flipped)),
+            Style::Leet => out.extend(words.chars().map(leet)),
+            Style::Reverse => out.extend(words.chars().rev()),
+            Style::Space => {
+                for c in words.chars() {
+                    out.push(c);
+                    if c != '\n' {
+                        out.push(' ');
+                    }
+                }
+            }
+            Style::Spoiler => {
+                for c in words.chars() {
+                    if c.is_alphanumeric() {
+                        out.extend(['|', '|', c, '|', '|']);
+                    } else {
+                        out.push(c);
+                    }
+                }
+            }
             Style::Clap => {
                 for c in words.chars() {
                     if c == ' ' {
@@ -187,6 +218,18 @@ fn bubble(c: char) -> char {
         'a'..='z' => moved(c, 'a', 0x24d0),
         '1'..='9' => moved(c, '1', 0x2460),
         '0' => '⓪',
+        _ => c,
+    }
+}
+
+fn leet(c: char) -> char {
+    match c.to_ascii_lowercase() {
+        'a' => '4',
+        'e' => '3',
+        'i' => '1',
+        'o' => '0',
+        's' => '5',
+        't' => '7',
         _ => c,
     }
 }
