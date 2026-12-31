@@ -57,9 +57,8 @@ impl Session {
                     call,
                     HostReturn::Denied {
                         reason: format!(
-                            "`{}` is being replaced and already has {HELD_CALLS_MAX} calls \
-                             waiting for it: ask again when it is back",
-                            to
+                            "`{to}` is being replaced and already has {HELD_CALLS_MAX} calls \
+                             waiting for it: ask again when it is back"
                         ),
                     },
                 );
