@@ -136,7 +136,7 @@ pub struct Suggested {
 impl Suggested {
     pub(crate) fn read(path: PathBuf) -> Option<Self> {
         let mut reader = ::image::ImageReader::open(&path)
-            .and_then(|reader| reader.with_guessed_format())
+            .and_then(::image::ImageReader::with_guessed_format)
             .ok()?;
         let mut limits = ::image::Limits::default();
         limits.max_image_width = Some(12_000);
