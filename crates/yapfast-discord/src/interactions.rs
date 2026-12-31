@@ -305,7 +305,7 @@ impl Autocompletes {
     fn turns(&self) -> std::sync::MutexGuard<'_, Turns> {
         self.0
             .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     /// Starts an autocomplete at `now`, which is the newest until the next
