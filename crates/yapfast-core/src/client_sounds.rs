@@ -62,7 +62,7 @@ const RING_VOLUME: f32 = 1.0;
 /// than Discord's own level.
 const EVENT_PEAK: f32 = 0.5;
 
-/// The largest file taken; the largest there is is 128 KiB.
+/// The largest file taken. The largest so far is 128 KiB.
 const MOST_BYTES: usize = 1 << 20;
 
 /// Downloads them all, each as 48 kHz interleaved stereo as loud as Discord's

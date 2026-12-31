@@ -3,7 +3,7 @@
 //! The same checks run everywhere a theme comes in: `yapfast theme check
 //! <folder>`, `--theme-dev`, an install from a repository and the
 //! marketplace's CI, so an author sees at home what review would refuse.
-//! Nothing here decodes more than it has to to know a file is what it says:
+//! Nothing here decodes more than it needs to know a file is what it says:
 //! a font's tables are parsed, a picture's header is read and its pixels
 //! decoded under limits, an SVG is read as XML and refused if it could run or
 //! reach anything.
