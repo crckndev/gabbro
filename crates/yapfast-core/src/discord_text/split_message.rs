@@ -56,10 +56,8 @@ pub(super) fn parts(mut text: &str, limit: usize) -> impl Iterator<Item = String
                 {
                     let boundary = if text[..cut].ends_with("\n\n") {
                         2
-                    } else if ch == '\n' {
-                        1
                     } else {
-                        0
+                        usize::from(ch == '\n')
                     };
                     natural[boundary] = Some(hard);
                 }
