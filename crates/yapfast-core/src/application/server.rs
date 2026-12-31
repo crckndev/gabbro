@@ -318,7 +318,7 @@ impl Application {
         let last = if first {
             beside.next().is_none()
         } else {
-            beside.last().is_some_and(|listed| listed.id == room)
+            beside.next_back().is_some_and(|listed| listed.id == room)
         };
         (first, last)
     }
