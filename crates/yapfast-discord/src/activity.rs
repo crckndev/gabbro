@@ -280,7 +280,7 @@ pub fn subline(activities: &[Activity], line: Option<&str>) -> Subline {
         Kind::Hang => 0,
     };
     let more = u8::try_from(shown.len() - 1).unwrap_or(u8::MAX);
-    if line.is_none_or(|line| line.is_empty()) || line == first.line().as_deref() {
+    if line.is_none_or(str::is_empty) || line == first.line().as_deref() {
         Subline {
             icon,
             bullet: false,
