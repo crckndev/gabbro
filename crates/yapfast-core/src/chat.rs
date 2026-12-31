@@ -1658,11 +1658,15 @@ pub struct SavedMessages {
 
 impl SavedMessages {
     pub fn bookmarked(&self, item: &str) -> bool {
-        self.bookmarks.iter().any(|saved| saved.message.item == item)
+        self.bookmarks
+            .iter()
+            .any(|saved| saved.message.item == item)
     }
 
     pub fn reminds(&self, item: &str) -> bool {
-        self.reminders.iter().any(|saved| saved.message.item == item)
+        self.reminders
+            .iter()
+            .any(|saved| saved.message.item == item)
     }
 }
 
@@ -1793,7 +1797,7 @@ pub fn wire_emoji(text: &str, usable: &[CustomEmoji]) -> String {
             && !out.ends_with('<')
             && !out.ends_with("<a")
             && let Some(end) = rest[1..].find(':')
-            && let name = &rest[1..1 + end]
+            && let name = &rest[1..=end]
             && name.len() >= 2
             && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
             && let Some(emoji) = usable
@@ -2753,8 +2757,7 @@ pub fn continues_group(began: u64, before: &ChatMessage, message: &ChatMessage) 
     {
         return false;
     }
-    let close =
-        began == 0 || message.timestamp == 0 || message.timestamp.abs_diff(began) < 7 * 60;
+    let close = began == 0 || message.timestamp == 0 || message.timestamp.abs_diff(began) < 7 * 60;
     message.reply.is_none() && message.used.is_none() && sender(before) == sender(message) && close
 }
 
