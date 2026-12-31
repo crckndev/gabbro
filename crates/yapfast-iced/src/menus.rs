@@ -2945,19 +2945,21 @@ fn fit(rows: &[MenuRow], slot: bool) -> f32 {
                 crate::fonts::MEDIUM
             };
             // The parts between `**` are heavier.
-            let label: f32 = row
-                .label
-                .split("**")
-                .enumerate()
-                .map(|(at, part)| {
-                    let font = if at % 2 == 1 { crate::fonts::SEMIBOLD } else { font };
-                    words(part, 14.0, font)
-                })
-                .sum();
+            let line = |content: &str, size: f32, font| -> f32 {
+                content
+                    .split("**")
+                    .enumerate()
+                    .map(|(at, part)| {
+                        let font = if at % 2 == 1 { crate::fonts::SEMIBOLD } else { font };
+                        words(part, size, font)
+                    })
+                    .sum()
+            };
+            let label = line(&row.label, 14.0, font);
             let subtitle = row
                 .subtitle
                 .as_deref()
-                .map_or(0.0, |subtitle| words(subtitle, 12.0, crate::fonts::REGULAR));
+                .map_or(0.0, |subtitle| line(subtitle, 12.0, crate::fonts::REGULAR));
             let icon = if slot || row.icon.is_some() || current {
                 CONTEXT_ICON as f32 + ROW_GAP
             } else {
