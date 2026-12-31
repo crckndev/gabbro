@@ -143,7 +143,7 @@ pub fn gone_version() -> u64 {
 }
 
 fn log() -> MutexGuard<'static, Option<Log>> {
-    LOG.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    LOG.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 /// Whether anything is logged: asked before the lock for each message.
