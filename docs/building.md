@@ -1,5 +1,8 @@
 # Native builds
 
+On Windows, start at [Windows](#windows). The Nix shells below come from
+[Yapfast's repository](https://github.com/yapfast/yapfast); this one doesn't have the `nix` folder.
+
 ## Shells
 
 On Windows, build, run and test directly with Cargo in PowerShell; see
