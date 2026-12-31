@@ -164,7 +164,7 @@ fn chunks(size: u64) -> Option<(u64, u64)> {
     let body = size.checked_sub(HEADER as u64)?;
     let chunks = body.div_ceil(SEALED_CHUNK).max(1);
     let last = body.checked_sub((chunks - 1) * SEALED_CHUNK)?;
-    (last >= TAG as u64 && chunks <= u64::from(u32::MAX)).then_some(())?;
+    (last >= TAG as u64 && u32::try_from(chunks).is_ok()).then_some(())?;
     Some((body - chunks * TAG as u64, chunks))
 }
 
