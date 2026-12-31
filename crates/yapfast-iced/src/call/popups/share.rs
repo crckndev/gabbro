@@ -280,7 +280,7 @@ struct Lists {
 }
 
 fn lists(held: &Mutex<Lists>) -> MutexGuard<'_, Lists> {
-    held.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    held.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 /// The popup while it's open.
