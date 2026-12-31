@@ -180,10 +180,9 @@ impl State {
             })
             || effects.click.is_some_and(|event| {
                 self.press_started.is_some()
-                    && (self.released.is_none()
-                        || self
-                            .released
-                            .is_some_and(|at| age(now, at) < event.duration / 1000.0))
+                    && self
+                        .released
+                        .is_none_or(|at| age(now, at) < event.duration / 1000.0)
             })
     }
 }
