@@ -1079,7 +1079,7 @@ impl<M: Clone> Widget<M, Theme, Renderer> for Field<'_, M> {
             inner.styled = !bold.is_empty();
             inner
                 .editor
-                .highlight(self.font, &mut Bold::new(&bold), |_| highlighter::Format {
+                .highlight(self.font, &mut Bold::new(&bold), |()| highlighter::Format {
                     color: None,
                     font: Some(SEMIBOLD),
                 });
