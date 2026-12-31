@@ -612,8 +612,9 @@ pub fn decode_sound(path: &Path, bytes: &[u8]) -> Result<Vec<i16>, String> {
     let decoded = std::panic::catch_unwind(|| match extension.as_str() {
         "wav" => wav(bytes),
         #[cfg(feature = "discord")]
-        "ogg" | "opus" | "mp3" => crate::soundboard::decode(bytes)
-            .map_err(|_| "isn't a sound Gabbro can play".to_owned()),
+        "ogg" | "opus" | "mp3" => {
+            crate::soundboard::decode(bytes).map_err(|_| "isn't a sound Gabbro can play".to_owned())
+        }
         #[cfg(not(feature = "discord"))]
         "ogg" | "opus" | "mp3" => Err("this Gabbro plays only .wav sounds".to_owned()),
         _ => Err("isn't a sound: use .wav, .ogg, .opus or .mp3".to_owned()),
@@ -707,7 +708,7 @@ fn wav(bytes: &[u8]) -> Result<Vec<i16>, String> {
         (1, 8) => 1,
         (1, 16) => 2,
         (1, 24) => 3,
-        (1, 32) | (3, 32) => 4,
+        (1 | 3, 32) => 4,
         _ => return Err("a WAV sound is 8, 16, 24 or 32-bit PCM, or 32-bit float".into()),
     };
     let frame = width * usize::from(channels);
