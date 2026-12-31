@@ -690,10 +690,11 @@ fn account_card_sync(app: &mut App, link: u32) {
         }]);
     }
     let live = Some(look::Live {
-        presence: app
-            .account
-            .presence
-            .or_else(|| state.discord_presence.map(|presence| presence.indicator())),
+        presence: app.account.presence.or_else(|| {
+            state
+                .discord_presence
+                .map(yapfast_core::chat::AccountPresence::indicator)
+        }),
         activity: None,
         activities,
     });
@@ -893,8 +894,7 @@ pub fn card_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         .shown
         .as_ref()
         .filter(|shown| !shown.look.view.large)?;
-    let body =
-        body::profile_body(ctx, shown, Mode::Card, WIDTH, ctx.profiles.pointed, None);
+    let body = body::profile_body(ctx, shown, Mode::Card, WIDTH, ctx.profiles.pointed, None);
     let limit = ctx.look.window.height - 16.0;
     // Its line and, on one with colours of its own, its rim stand outside.
     let card_inks = inks(ctx, &shown.look, Mode::Card);
