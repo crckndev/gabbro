@@ -31,7 +31,7 @@ pub(crate) const HANDSHAKE: Duration = Duration::from_secs(15);
 pub(crate) fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex
         .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 /// The voice gateway's address. A test server on this machine may give a
