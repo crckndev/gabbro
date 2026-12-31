@@ -128,7 +128,9 @@ impl Settings {
                     Tab::Main if core.is_none_or(|core| !core.main()) => {
                         cx.dispatch(Action::EditProfileInSettings);
                     }
-                    Tab::Servers if core.is_some_and(|core| core.main()) => {
+                    Tab::Servers
+                        if core.is_some_and(yapfast_core::application::ProfileEditor::main) =>
+                    {
                         cx.dispatch(Action::CloseProfileEditor);
                     }
                     _ => {}
