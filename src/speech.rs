@@ -105,9 +105,9 @@ fn speak(asked: &mpsc::Receiver<Asked>) -> windows::core::Result<()> {
             }
             Err(mpsc::RecvTimeoutError::Timeout) if busy => {
                 // SAFETY: the voice is this thread's.
-                if unsafe { voice.WaitUntilDone(0) }.is_ok()
-                    && unsafe { done(&voice) }
-                {
+                let waited = unsafe { voice.WaitUntilDone(0) }.is_ok();
+                // SAFETY: as above.
+                if waited && unsafe { done(&voice) } {
                     now(None);
                 }
             }
@@ -125,6 +125,8 @@ unsafe fn done(voice: &windows::Win32::Media::Speech::ISpVoice) -> bool {
     let mut status = SPVOICESTATUS::default();
     let mut bookmark = windows::core::PWSTR::null();
     // SAFETY: both are written before the call returns.
-    unsafe { voice.GetStatus(&mut status, &mut bookmark) }.is_ok()
-        && status.dwRunningState == SPRS_DONE.0 as u32
+    let asked = unsafe { voice.GetStatus(&mut status, &mut bookmark) };
+    // SAFETY: SAPI hands over the bookmark's words, or nothing, to be freed.
+    unsafe { windows::Win32::System::Com::CoTaskMemFree(Some(bookmark.0.cast())) };
+    asked.is_ok() && status.dwRunningState == SPRS_DONE.0 as u32
 }
