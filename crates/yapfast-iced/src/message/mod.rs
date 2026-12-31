@@ -1498,7 +1498,7 @@ fn reply_line<'a>(
                 &reply.author,
                 HEADER_AVATAR,
             ));
-            line = line.push(after(person(face.into()), 4.0));
+            line = line.push(after(person(face), 4.0));
             let style = looks::name_look(
                 ctx.state.cosmetics.style(reply.style.as_deref()),
                 &reply.author,
@@ -1527,10 +1527,7 @@ fn reply_line<'a>(
                 .color(iced::Color { a: FADED, ..ink })
                 .wrapping(text::Wrapping::None);
             line = line.push(after(
-                person(
-                    ctx.cover(crate::privacy::Detail::DisplayNames, name)
-                        .into(),
-                ),
+                person(ctx.cover(crate::privacy::Detail::DisplayNames, name)),
                 4.0,
             ));
             // The tag the author wears, its picture smaller than on a
@@ -1554,8 +1551,7 @@ fn reply_line<'a>(
                             12.0,
                         ),
                         tag,
-                    )
-                    .into(),
+                    ),
                     6.0,
                 ));
             }
@@ -2009,7 +2005,7 @@ pub fn plain_author<'a>(ctx: crate::ctx::Ctx<'a>, message: &'a ChatMessage) -> E
         .display_name(ctx.state, &message.sender, &message.author);
     let mut line = row![ctx.cover(
         crate::privacy::Detail::DisplayNames,
-        text(shown_name(&name, font).into_owned())
+        text(shown_name(name, font).into_owned())
             .size(16)
             .line_height(iced::Pixels(22.0))
             .font(if style.is_some() {
