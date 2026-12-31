@@ -657,7 +657,7 @@ impl Catalog {
             };
             if let Some(named) = &entry.icon {
                 let Some((_, icon)) = icons.iter().find(|(path, _)| path == named) else {
-                    refused.push(format!("`{}` isn't in the registry", named));
+                    refused.push(format!("`{named}` isn't in the registry"));
                     continue;
                 };
                 if let Err(refusal) = check_icon(named, icon) {
