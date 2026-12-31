@@ -1,5 +1,9 @@
 # Packaging and releases
 
+This describes how Yapfast itself is released. Gabbro is a Windows zip only, so the Linux
+packages, the `nix` and `packaging/arch` folders and the nightly workflow named here are in
+[Yapfast's repository](https://github.com/yapfast/yapfast).
+
 How the Linux and Windows releases are made and published. Building and
 checking Gabbro for development is in [building](building.md).
 
