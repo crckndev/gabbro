@@ -135,7 +135,7 @@ async fn run(
     // its media thread alive until the transport deadline.
     let opened = tokio::select! {
         biased;
-        _ = ready.closed() => return,
+        () = ready.closed() => return,
         opened = Connection::open(&identity, codecs(), &[], true) => opened,
     };
     let mut connection = match opened {
@@ -158,11 +158,7 @@ async fn run(
         let up = std::time::Instant::now();
         let mut ended = match interrupted.take() {
             Some(ended) => ended,
-            None => {
-                media
-                    .run(&mut connection, &*listener, &mut orders)
-                    .await
-            }
+            None => media.run(&mut connection, &*listener, &mut orders).await,
         };
         // Disconnected from the call: kicked from voice, or moved to a
         // channel on another voice server, which Discord names just after.
@@ -190,7 +186,7 @@ async fn run(
                 drop(connection);
                 let opened = tokio::select! {
                     biased;
-                    _ = reply.closed() => return,
+                    () = reply.closed() => return,
                     opened = Connection::open(&to, codecs(), &[], true) => opened,
                 };
                 match opened {
@@ -1077,9 +1073,7 @@ mod tests {
         let start = Instant::now();
         let ms = |ms: u64| start + Duration::from_millis(ms);
         let first = clock.stamp(ms(0));
-        let mut at = |recorded: u64| {
-            clock.stamp(ms(recorded)).wrapping_sub(first) / FRAME as u32
-        };
+        let mut at = |recorded: u64| clock.stamp(ms(recorded)).wrapping_sub(first) / FRAME as u32;
         // A little late, a little early, then two at once.
         assert_eq!([at(27), at(40), at(75), at(80)], [1, 2, 3, 4]);
         // A second's silence.
