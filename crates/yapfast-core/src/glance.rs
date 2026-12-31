@@ -125,8 +125,10 @@ impl Lister {
             if kept.is_none() {
                 *kept = DesktopCapturer::new(DesktopCapturerOptions::new(kind));
             }
-            kept.as_ref()
-                .map_or_else(Vec::<CaptureSource>::new, |lists| lists.get_source_list())
+            kept.as_ref().map_or_else(
+                Vec::<CaptureSource>::new,
+                livekit::webrtc::desktop_capturer::DesktopCapturer::get_source_list,
+            )
         });
         // libwebrtc leaves out a window too busy to answer it at once, as a
         // game loading is: it stays where it was.
@@ -155,7 +157,8 @@ fn contain(from: (u32, u32), to: (u32, u32)) -> (u32, u32) {
         f64::from(to.0) / f64::from(from.0.max(1)),
         f64::from(to.1) / f64::from(from.1.max(1)),
     );
-    let side = |side: u32, most: u32| ((f64::from(side) * scale).round() as u32).clamp(1, most.max(1));
+    let side =
+        |side: u32, most: u32| ((f64::from(side) * scale).round() as u32).clamp(1, most.max(1));
     (side(from.0, to.0), side(from.1, to.1))
 }
 
@@ -196,7 +199,9 @@ impl Pictures {
             looks,
             #[cfg(all(windows, hwenc))]
             card: crate::card::Card::any()
-                .inspect_err(|error| tracing::info!("pictures without the graphics card: {error:#}"))
+                .inspect_err(|error| {
+                    tracing::info!("pictures without the graphics card: {error:#}")
+                })
                 .ok(),
             #[cfg(all(windows, hwenc))]
             fast: HashMap::new(),
@@ -687,7 +692,12 @@ mod tests {
                     bgra,
                     ..
                 } if of == id => {
-                    save(&format!("window-{}.png", pictures.len()), &bgra, width, height);
+                    save(
+                        &format!("window-{}.png", pictures.len()),
+                        &bgra,
+                        width,
+                        height,
+                    );
                     pictures.push((at, width, height, bgra));
                     shown.turn_blue();
                 }
@@ -723,7 +733,11 @@ mod tests {
             } else {
                 [255, 0, 0, 255]
             };
-            assert!(near(at(picture, 60, 120), first), "{:?}", at(picture, 60, 120));
+            assert!(
+                near(at(picture, 60, 120), first),
+                "{:?}",
+                at(picture, 60, 120)
+            );
             assert!(near(at(picture, 220, 120), [0, 255, 0, 255]));
             // Stripes a pixel wide are an even grey, not bands.
             let greys: Vec<u8> = (310..430).map(|x| at(picture, x, 120)[1]).collect();
