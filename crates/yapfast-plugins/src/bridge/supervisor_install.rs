@@ -19,7 +19,11 @@ impl Bridge {
             registry
                 .statuses()
                 .into_iter()
-                .filter(|(plugin, _)| registry.entry(plugin).is_some_and(|entry| entry.runs()))
+                .filter(|(plugin, _)| {
+                    registry
+                        .entry(plugin)
+                        .is_some_and(super::super::registry::Entry::runs)
+                })
                 .map(|(plugin, _)| plugin)
                 .collect()
         };
