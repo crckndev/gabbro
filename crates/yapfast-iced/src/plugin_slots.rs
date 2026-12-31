@@ -2023,7 +2023,7 @@ pub fn badges<'a>(
                 cards = cards.push(crate::profile::body::badge_pill(
                     faces
                         .into_iter()
-                        .fold(row![].spacing(2), |pill, face| pill.push(face))
+                        .fold(row![].spacing(2), iced::widget::Row::push)
                         .align_y(Alignment::Center),
                 ));
             }
