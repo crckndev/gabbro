@@ -38,7 +38,7 @@ impl Connection {
     pub(crate) fn take(self) -> anyhow::Result<LinkedSession> {
         self.0
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .take()
             .ok_or_else(|| anyhow::anyhow!("Discord login was already used"))
     }
