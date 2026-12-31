@@ -475,7 +475,7 @@ impl Store {
             .and_then(Value::as_object_mut)
             .and_then(|plugins| plugins.get_mut(plugin.as_str()))
             .and_then(Value::as_object_mut)
-            .with_context(|| format!("{} isn't in the lock file", plugin))?;
+            .with_context(|| format!("{plugin} isn't in the lock file"))?;
         entry.insert("enabled".to_owned(), Value::Bool(enabled));
         let text = serde_json::to_vec_pretty(&lock).context("could not write the lock file")?;
         write_atomically(&path, &text)
