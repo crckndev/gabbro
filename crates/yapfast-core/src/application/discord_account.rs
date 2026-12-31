@@ -993,8 +993,12 @@ impl Application {
             self.state.account_username =
                 Some(account.username.clone()).filter(|name| !name.is_empty());
             self.state.account_mfa = account.mfa_enabled;
-            self.state.account_email = snapshot.contact.email.clone();
-            self.state.account_phone = snapshot.contact.phone.clone();
+            self.state
+                .account_email
+                .clone_from(&snapshot.contact.email);
+            self.state
+                .account_phone
+                .clone_from(&snapshot.contact.phone);
             self.describe_active_account(&account.username, &account.name, &account.avatar);
         }
         // Without Matrix, the account is Discord's.
