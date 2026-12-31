@@ -356,7 +356,10 @@ fn shows_time(chrome: &yapfast_core::themes::chrome::Chrome) -> bool {
         .status_line
         .as_ref()
         .is_some_and(|line| line.text.contains("{time}"))
-        || chrome.topbar.as_ref().is_some_and(|bar| bar.shows_time())
+        || chrome
+            .topbar
+            .as_ref()
+            .is_some_and(yapfast_core::themes::chrome::TopBar::shows_time)
 }
 
 /// Each press and release of the push-to-talk and push-to-mute keys.
