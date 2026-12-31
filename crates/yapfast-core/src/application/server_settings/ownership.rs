@@ -254,8 +254,13 @@ impl Application {
                 ask.error = None;
                 DiscordCommand::SendServerPincode { server }
             }
-            (Some(Ownership::Delete(DeleteAsk { sending, .. })), OwnershipInput::Cancel)
-            | (Some(Ownership::Transfer(TransferAsk { sending, .. })), OwnershipInput::Cancel) => {
+            (
+                Some(
+                    Ownership::Delete(DeleteAsk { sending, .. })
+                    | Ownership::Transfer(TransferAsk { sending, .. }),
+                ),
+                OwnershipInput::Cancel,
+            ) => {
                 if !*sending {
                     settings.ownership = None;
                 }
