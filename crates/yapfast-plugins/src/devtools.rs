@@ -187,9 +187,13 @@ pub fn handed_to(
         ToHelper::CodeBlock { plugin, .. } => one("code block", plugin),
         ToHelper::DecorateMember { plugin, .. } => one("member badge", plugin),
         ToHelper::Activate { plugin, .. } => one("activate", plugin),
-        ToHelper::Hook { chain, .. } => {
-            Some(("hook", chain.iter().map(|id| id.as_str()).collect()))
-        }
+        ToHelper::Hook { chain, .. } => Some((
+            "hook",
+            chain
+                .iter()
+                .map(yapfast_plugin_api::PluginId::as_str)
+                .collect(),
+        )),
         _ => None,
     }
 }
