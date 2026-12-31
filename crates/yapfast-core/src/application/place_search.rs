@@ -173,7 +173,7 @@ pub(super) fn rank_reactions(used: Vec<(String, PlaceUses)>, now: u64) -> Vec<St
             (score > 0).then_some((name, (1000.0 * (often + lately)) as u32))
         })
         .collect();
-    ranked.sort_by(|a, b| b.1.cmp(&a.1));
+    ranked.sort_by_key(|(_, score)| std::cmp::Reverse(*score));
     ranked.truncate(FREQUENT_EMOJIS);
     ranked.into_iter().map(|(name, _)| name).collect()
 }
