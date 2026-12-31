@@ -353,7 +353,7 @@ pub(crate) fn addresses(text: &str) -> Vec<Range<usize>> {
         let in_word = text[..start]
             .chars()
             .next_back()
-            .is_some_and(|before| before.is_alphanumeric());
+            .is_some_and(char::is_alphanumeric);
         let Some(scheme) = scheme.filter(|_| !in_word) else {
             from = start + 4;
             continue;
