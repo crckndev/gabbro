@@ -723,10 +723,7 @@ impl<'a> Page<'a> {
             titled(later("Sounds"), column(self.plain_sounds())),
         ];
         if self.linked() {
-            parts.push(titled(
-                later("Soundboard"),
-                column(self.plain_soundboard()),
-            ));
+            parts.push(titled(later("Soundboard"), column(self.plain_soundboard())));
         }
         parts.push(titled(
             later("Advanced"),
@@ -1468,7 +1465,7 @@ impl<'a> Page<'a> {
             .voice
             .gate
             .as_ref()
-            .is_some_and(|gate| gate.failed())
+            .is_some_and(yapfast_core::discord_audio::GateMeter::failed)
         {
             Some(tr(
                 "Gabbro can't read this microphone. Check that it's connected, or choose another.",
