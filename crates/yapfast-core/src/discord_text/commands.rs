@@ -890,10 +890,7 @@ pub fn live(
                 room: discord::room_id(&guild, &ghost.channel_id),
                 author: ghost.author.clone(),
                 author_id: ghost.author_id.clone(),
-                body: crate::i18n::fill(
-                    crate::i18n::tr("Ghost ping, deleted: {}"),
-                    &[&said],
-                ),
+                body: crate::i18n::fill(crate::i18n::tr("Ghost ping, deleted: {}"), &[&said]),
                 mention: true,
                 ..Default::default()
             }));
@@ -1197,7 +1194,7 @@ fn peeked(
     let mut found = found_in(discord, room, messages);
     let mut previews = previews
         .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     for (message, found) in messages.iter().zip(&mut found) {
         let attachments = message
             .attachments
