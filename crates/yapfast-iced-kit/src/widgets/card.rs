@@ -286,13 +286,13 @@ impl<M> Widget<M, Theme, Renderer> for Card<'_, M> {
                 let first_below = words + usize::from(shown.is_some());
                 let mut natural = vec![0.0; count];
                 let mut width = 0.0_f32;
-                for at in 0..words {
-                    natural[at] = self.natural(tree, renderer, at, max - beside).width;
-                    width = width.max(natural[at] + beside);
+                for (at, own) in natural.iter_mut().enumerate().take(words) {
+                    *own = self.natural(tree, renderer, at, max - beside).width;
+                    width = width.max(*own + beside);
                 }
-                for at in first_below..count {
-                    natural[at] = self.natural(tree, renderer, at, max).width;
-                    width = width.max(natural[at]);
+                for (at, own) in natural.iter_mut().enumerate().skip(first_below) {
+                    *own = self.natural(tree, renderer, at, max).width;
+                    width = width.max(*own);
                 }
                 let width = if whole { max } else { width.min(max).round() };
                 let mut nodes = Vec::with_capacity(count);
