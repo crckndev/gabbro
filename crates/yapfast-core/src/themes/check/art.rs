@@ -35,7 +35,7 @@ pub const TEXTURE_SIDE: u32 = 256;
 pub fn shown(variant: &Resolved, token: &str) -> Option<u32> {
     variant
         .paint(token)
-        .map(|paint| paint.solid())
+        .map(super::super::package::Paint::solid)
         .or_else(|| base_colour(&variant.base, token))
         .or_else(|| follows(token).and_then(|follow| shown(variant, follow)))
 }
