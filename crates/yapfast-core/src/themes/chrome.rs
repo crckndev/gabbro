@@ -538,7 +538,7 @@ impl Chrome {
 
     /// Whether the rail lists servers as text.
     pub fn rail_text(&self) -> bool {
-        matches!(self.rail, Some(RailMode::Text) | Some(RailMode::Hybrid))
+        matches!(self.rail, Some(RailMode::Text | RailMode::Hybrid))
             || self.hide.contains(&Hide::ServerIcons)
     }
 
