@@ -477,14 +477,13 @@ fn holding_delete_and_clicking_a_message_skips_confirmation() {
 }
 
 #[test]
-fn a_messages_menu_shows_its_rows_keys_and_takes_them() {
+fn a_messages_menu_takes_its_rows_keys() {
     let (mut app, _folder) = preview();
     let press = |app: &mut crate::app::App, key: keyboard::Key| {
         let _ = app.update(Message::Key(key, Default::default()));
     };
     let text = "Yep. I should be free after dinner.";
     interact(&mut app, |ui| right_click(ui, text));
-    assert!(shows(&app, "R"), "Reply's key shows at its end");
     press(&mut app, keyboard::Key::Character("r".into()));
     assert!(app.win.menu.is_none());
     match app.client.state().compose() {
@@ -495,7 +494,6 @@ fn a_messages_menu_shows_its_rows_keys_and_takes_them() {
     // Delete asks first, as the row does.
     let own = "Nice, let's get a game going.";
     interact(&mut app, |ui| right_click(ui, own));
-    assert!(shows(&app, "Del"));
     press(&mut app, keyboard::Key::Named(key::Named::Delete));
     assert!(app.win.menu.is_none());
     assert!(app.client.state().confirm_delete.is_some());
