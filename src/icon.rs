@@ -153,8 +153,7 @@ impl Artwork {
         macro_rules! sizes {
             ($name:literal) => {
                 [
-                    include_bytes!(concat!("../assets/icons/app/tray/", $name, ".png"))
-                        .as_slice(),
+                    include_bytes!(concat!("../assets/icons/app/tray/", $name, ".png")).as_slice(),
                     include_bytes!(concat!("../assets/icons/app/tray/", $name, "@1.25x.png")),
                     include_bytes!(concat!("../assets/icons/app/tray/", $name, "@1.5x.png")),
                     include_bytes!(concat!("../assets/icons/app/tray/", $name, "@2x.png")),
@@ -537,7 +536,7 @@ fn overlay(window: windows_sys::Win32::Foundation::HWND, badge: u8) {
                 let size = unsafe { GetSystemMetrics(SM_CXSMICON) }.clamp(16, 48) as u32;
                 image::load_from_memory_with_format(FILES[at], ImageFormat::Ico)
                     .ok()
-                    .map(|icon| icon.into_rgba8())
+                    .map(image::DynamicImage::into_rgba8)
                     .map(|icon| {
                         rgba(if icon.width() == size {
                             icon
