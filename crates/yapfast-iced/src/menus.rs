@@ -1319,7 +1319,7 @@ pub fn choose_side(app: &mut App, index: usize) -> Task<Message> {
             crate::controls::Check::Box(ticked) => {
                 rows[index].check = crate::controls::Check::Box(!ticked);
             }
-            crate::controls::Check::Current | crate::controls::Check::None
+            crate::controls::Check::Radio(_)
                 if matches!(
                     row.act,
                     MenuAct::NotifyServer(yapfast_core::chat::NotificationChange::Level(_))
@@ -1330,11 +1330,7 @@ pub fn choose_side(app: &mut App, index: usize) -> Task<Message> {
                         shown.act,
                         MenuAct::NotifyServer(yapfast_core::chat::NotificationChange::Level(_))
                     ) {
-                        shown.check = if at == index {
-                            crate::controls::Check::Current
-                        } else {
-                            crate::controls::Check::None
-                        };
+                        shown.check = crate::controls::Check::Radio(at == index);
                     }
                 }
             }
