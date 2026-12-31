@@ -335,8 +335,10 @@ impl Application {
             return;
         }
         // Not while Discord deletes the server or gives it away.
-        if let Some(Ownership::Delete(DeleteAsk { sending: true, .. }))
-        | Some(Ownership::Transfer(TransferAsk { sending: true, .. })) = &settings.ownership
+        if let Some(
+            Ownership::Delete(DeleteAsk { sending: true, .. })
+            | Ownership::Transfer(TransferAsk { sending: true, .. }),
+        ) = &settings.ownership
         {
             return;
         }
