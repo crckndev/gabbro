@@ -780,8 +780,10 @@ impl OnCard {
         let stride = width as usize * 4;
         self.card.read(painter, |row, bytes| {
             let into = &mut pixels[row * stride..][..stride];
-            for (into, from) in into.chunks_exact_mut(4).zip(bytes.chunks_exact(4)) {
-                into.copy_from_slice(&[from[2], from[1], from[0], 0xff]);
+            let (into, _) = into.as_chunks_mut::<4>();
+            let (from, _) = bytes.as_chunks::<4>();
+            for (into, from) in into.iter_mut().zip(from) {
+                *into = [from[2], from[1], from[0], 0xff];
             }
         })?;
         self.drawn = to;
