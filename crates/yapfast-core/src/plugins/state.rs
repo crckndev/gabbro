@@ -367,9 +367,7 @@ impl PluginState {
             if !self.web_pictures.ask(plugin, url) && !self.web_pictures.retry(plugin, url) {
                 continue;
             }
-            let asked = PluginId::parse(plugin)
-                .ok()
-                .is_some_and(|id| self.bridge.web_picture(&id, url));
+            let asked = PluginId::parse(plugin).is_ok_and(|id| self.bridge.web_picture(&id, url));
             if !asked {
                 self.web_pictures
                     .arrived(plugin, url, WebPictureState::Failed);
