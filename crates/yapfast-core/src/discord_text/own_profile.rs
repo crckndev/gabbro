@@ -428,7 +428,7 @@ fn main_bodies(change: &ProfileChange) -> (Value, Value) {
         );
         user.insert(
             "display_name_colors".into(),
-            serde_json::json!(style.as_ref().map(|style| style.colors())),
+            serde_json::json!(style.as_ref().map(super::super::chat::NameStyle::colors)),
         );
     }
     (Value::Object(user), Value::Object(profile))
