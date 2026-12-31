@@ -755,7 +755,10 @@ fn server_details(
             id: id.clone(),
             name: name.clone(),
             colour: server.role_colors.get(id).map(|(_, colour)| *colour),
-            icon: server.role_icons.get(id).map(|icon| icon.to_string()),
+            icon: server
+                .role_icons
+                .get(id)
+                .map(std::string::ToString::to_string),
             position: server.role_positions.get(id).copied().unwrap_or_default(),
             permissions: server
                 .roles
