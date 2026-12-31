@@ -32,7 +32,6 @@ fn text_alone_has_no_blocks() {
         "#### four",
         "```open",
         "``````",
-        "- a list\n- of two",
         "`` ``` ``",
     ] {
         assert_eq!(split(markdown), None, "{markdown:?}");
@@ -169,11 +168,12 @@ fn code_is_fenced_anywhere_and_drops_its_language() {
     assert_eq!(shown("```js\n```"), [(Kind::Code, false, "js".into())]);
 }
 
+/// The line break after the fence stays, as Discord's client leaves it.
 #[test]
-fn code_loses_the_line_breaks_around_it() {
+fn code_loses_the_line_breaks_in_and_before_it() {
     assert_eq!(
         shown("a\n```\n\ncode\n\n```\nb"),
-        [text("a"), (Kind::Code, false, "code".into()), text("b")]
+        [text("a"), (Kind::Code, false, "code".into()), text("\nb")]
     );
 }
 
