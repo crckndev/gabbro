@@ -455,8 +455,8 @@ pub fn settings_backdrop<'a, M: Clone + 'a>(
 ) -> Element<'a, M> {
     let (edge, ground) = (theme.border_subtle(), theme.chat);
     let whole = room.height + TITLE_BAR;
-    let width = (room.width - 2.0 * SETTINGS_IN).min(SETTINGS.width).max(0.0);
-    let height = (whole - 2.0 * SETTINGS_IN).min(SETTINGS.height).max(0.0);
+    let width = (room.width - 2.0 * SETTINGS_IN).clamp(0.0, SETTINGS.width);
+    let height = (whole - 2.0 * SETTINGS_IN).clamp(0.0, SETTINGS.height);
     let top = ((whole - height) / 2.0 - TITLE_BAR).max(0.0);
     // Its parts lie inside its edge.
     let card = container(controls::edged(container(card).padding(1), edge, RADIUS))
