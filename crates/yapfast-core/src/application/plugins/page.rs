@@ -1366,7 +1366,7 @@ impl Application {
                     .as_ref()
                     .is_none_or(|installed| entry.tracks(installed))
             })
-            .map(|entry| entry.url());
+            .map(yapfast_plugins::marketplace::Entry::url);
         let listed = asked.is_some();
         let url = match asked {
             Some(url) => url,
