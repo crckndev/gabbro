@@ -210,10 +210,8 @@ fn name_score(name: &str, query: &str) -> u32 {
         .all(|word| name.contains(word))
     {
         3
-    } else if in_order(&name, query) {
-        1
     } else {
-        0
+        u32::from(in_order(&name, query))
     }
 }
 
@@ -222,10 +220,8 @@ fn name_score(name: &str, query: &str) -> u32 {
 fn person_score(name: &str, query: &str) -> u32 {
     if name.starts_with(query) {
         10
-    } else if in_order(name, query) {
-        1
     } else {
-        0
+        u32::from(in_order(name, query))
     }
 }
 
