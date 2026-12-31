@@ -264,11 +264,11 @@ fn ligature_subtable(sets: &[(u16, &LigatureSet)]) -> Vec<u8> {
         let mut bytes = Vec::new();
         put16(&mut bytes, set.len() as u16);
         let mut ligature_at = 2 + 2 * set.len();
-        for (rest, _) in set.iter() {
+        for (rest, _) in *set {
             put16(&mut bytes, ligature_at as u16);
             ligature_at += 4 + 2 * rest.len();
         }
-        for (rest, picture) in set.iter() {
+        for (rest, picture) in *set {
             put16(&mut bytes, *picture);
             put16(&mut bytes, rest.len() as u16 + 1);
             for glyph in rest {
