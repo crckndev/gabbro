@@ -135,7 +135,11 @@ pub fn stage_size(app: &App) -> Size {
     }
     if app.theme.bonfire {
         // The name and the controls lie over the tiles.
-        let header = if voice_panel(app) { header::HEIGHT } else { 0.0 };
+        let header = if voice_panel(app) {
+            header::HEIGHT
+        } else {
+            0.0
+        };
         return Size::new(width, (height + header).max(0.0));
     }
     Size::new(width, (height - CONTROLS).max(0.0))
@@ -769,7 +773,7 @@ fn join_view(app: &App) -> Element<'_, Message> {
     let encrypted = state.preview
         || state
             .selected_room()
-            .is_some_and(|room| room.call_encrypted());
+            .is_some_and(yapfast_core::chat::ChatRoom::call_encrypted);
     if !encrypted {
         panel = panel.push(
             text(tr(
@@ -1523,7 +1527,11 @@ fn call_controls<'a>(app: &'a App) -> Element<'a, Message> {
         ]
         .spacing(1)
     };
-    let mic_tone = if mic_off { TrayTone::Off } else { TrayTone::Plain };
+    let mic_tone = if mic_off {
+        TrayTone::Off
+    } else {
+        TrayTone::Plain
+    };
     let mut first = row![pair(
         tray_button(
             app.look().device_glyph(
@@ -1593,7 +1601,11 @@ fn call_controls<'a>(app: &'a App) -> Element<'a, Message> {
         } else {
             tr("Share your screen")
         };
-        let tone = if sharing { TrayTone::On } else { TrayTone::Clear };
+        let tone = if sharing {
+            TrayTone::On
+        } else {
+            TrayTone::Clear
+        };
         let share = |corners| {
             tray_button(
                 glyph(Icon::ScreenShare, tone, ready),
