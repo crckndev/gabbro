@@ -288,7 +288,7 @@ impl<'a, M> Piece<'a, M> {
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
         for span in &spans {
             span.text.hash(&mut hasher);
-            span.color.map(|color| color.into_rgba8()).hash(&mut hasher);
+            span.color.map(iced::Color::into_rgba8).hash(&mut hasher);
             span.font
                 .map(|font| {
                     (
