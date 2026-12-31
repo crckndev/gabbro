@@ -393,8 +393,8 @@ impl Bandwidth {
             let since_us = self.us(since);
             // SAFETY: as above.
             unsafe {
-                yapfast_bandwidth_loss(self.inner.as_ptr(), since_us, now_us, lost, received)
-            };
+                yapfast_bandwidth_loss(self.inner.as_ptr(), since_us, now_us, lost, received);
+            }
         }
         self.tick(now);
         let arrived: Vec<(i64, i32)> = outcomes
@@ -465,7 +465,7 @@ impl Bandwidth {
         let now_us = self.us(now);
         // SAFETY: as above.
         unsafe {
-            yapfast_bandwidth_round_trip(self.inner.as_ptr(), now_us, trip.as_micros() as i64)
-        };
+            yapfast_bandwidth_round_trip(self.inner.as_ptr(), now_us, trip.as_micros() as i64);
+        }
     }
 }
