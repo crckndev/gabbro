@@ -1,0 +1,33 @@
+name: Bug report
+description: Something in Gabbro doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Never paste a Discord token or password here, and hide private messages in pictures.
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: What you did, what happened, and what should have happened. Pictures help.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "Run `gabbro.exe --version`, or look at the foot of Settings."
+      placeholder: Gabbro v0.5.1
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11
+  - type: checkboxes
+    id: discord
+    attributes:
+      label: Discord's own app
+      options:
+        - label: It works as it should there
