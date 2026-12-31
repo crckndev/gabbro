@@ -198,8 +198,9 @@ fn item(text: &str, at: usize) -> Option<(usize, Option<u32>, Range<usize>, usiz
 }
 
 /// Gives each run of items in `parts` its lists' depths, numbers and room.
-/// `indents` has each item's own indent and the number it says, in order.
-fn lists(parts: &mut [Part], indents: &[(usize, Option<u32>)]) {
+/// `indents` has each item's own indent, the number it says and whether a
+/// blank line before it ended the list there, in order.
+fn lists(parts: &mut [Part], indents: &[(usize, Option<u32>, bool)]) {
     /// A list open: its items' indent, whether it numbers and from where,
     /// and its items' places among `indents`.
     struct List {
@@ -220,11 +221,11 @@ fn lists(parts: &mut [Part], indents: &[(usize, Option<u32>)]) {
             after_item = false;
             continue;
         }
-        if !after_item {
+        let (indent, number, apart) = indents[place];
+        if !after_item || apart {
             open.clear();
         }
         after_item = true;
-        let (indent, number) = indents[place];
         while open.last().is_some_and(|&list| lists[list].indent > indent) && open.len() > 1 {
             open.pop();
         }
@@ -292,6 +293,8 @@ fn scan(text: &str, quotes: bool) -> Vec<Part> {
     // heading or subtext may follow spaces, as Discord's client sees it.
     let mut fresh = true;
     let mut indents = Vec::new();
+    // Whether a blank line followed the last item.
+    let mut apart = false;
     let flush = |parts: &mut Vec<Part>, start: usize, end: usize| {
         if start < end {
             let end = if bytes[end - 1] == b'\n' {
@@ -328,7 +331,7 @@ fn scan(text: &str, quotes: bool) -> Vec<Part> {
             }
             if let Some((indent, number, content, end)) = item(text, at) {
                 flush(&mut parts, start, at);
-                indents.push((indent, number));
+                indents.push((indent, number, apart));
                 parts.push(Part::Block(
                     Kind::Item(Item {
                         depth: 0,
@@ -339,8 +342,10 @@ fn scan(text: &str, quotes: bool) -> Vec<Part> {
                 ));
                 // The blank lines after a list are the list's.
                 let mut end = end;
+                apart = false;
                 while bytes.get(end) == Some(&b'\n') {
                     end += 1;
+                    apart = true;
                 }
                 (start, at, fresh) = (end, end, false);
                 continue;

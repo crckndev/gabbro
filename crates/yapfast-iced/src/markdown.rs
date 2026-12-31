@@ -3242,10 +3242,13 @@ let x = 1;
         assert_eq!(body.plain(), "one\ntwo\n\n\nthree");
     }
 
+    /// A blank line ends a list, so the next one numbers from its own start.
     #[test]
     fn lists_show_bullets_and_numbers() {
         let body = parse("- a\n- b\n\n1. x\n2. y", &[], 0, "m", |_| false);
-        assert_eq!(body.plain(), "• a\n• b\n\n1. x\n2. y");
+        assert_eq!(body.plain(), "• a\n• b\n1. x\n2. y");
+        let body = parse("1. a\n2. b\n\n1. c", &[], 0, "m", |_| false);
+        assert_eq!(body.plain(), "1. a\n2. b\n1. c");
     }
 
     #[test]
