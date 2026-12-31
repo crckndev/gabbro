@@ -155,8 +155,9 @@ impl<M: Clone> Widget<M, Theme, Renderer> for Reorder<'_, M> {
                     shell.request_redraw();
                     shell.capture_event();
                 }
-                iced::Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left))
-                | iced::Event::Mouse(mouse::Event::CursorLeft) => {
+                iced::Event::Mouse(
+                    mouse::Event::ButtonReleased(mouse::Button::Left) | mouse::Event::CursorLeft,
+                ) => {
                     let height = layout
                         .children()
                         .nth(index)
