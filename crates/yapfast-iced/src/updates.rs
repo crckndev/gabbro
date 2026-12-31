@@ -150,7 +150,7 @@ pub fn updates_installing(app: &App) -> bool {
     app.win.settings.is_open()
         && desktop::desktop()
             .updates()
-            .is_some_and(|updates| updates.installing())
+            .is_some_and(super::desktop::Updates::installing)
 }
 
 /// Settings on About, as the release's notification opens it.
