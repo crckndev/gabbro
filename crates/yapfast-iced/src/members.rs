@@ -323,12 +323,7 @@ fn counts<'a>(roster: &'a Roster, cx: Ctx<'a>) -> Option<Element<'a, Message>> {
             .align_y(Alignment::Center),
         );
     }
-    Some(
-        container(line)
-            .center_x(Length::Fill)
-            .center_y(36)
-            .into(),
-    )
+    Some(container(line).center_x(Length::Fill).center_y(36).into())
 }
 
 /// `count` with a comma between its thousands.
@@ -898,9 +893,15 @@ pub(crate) struct Tops {
 }
 
 enum Spaced {
-    Even { pitch: f32, count: usize },
+    Even {
+        pitch: f32,
+        count: usize,
+    },
     /// The stock list: the lines [`SUB_ROW`] taller than the rest, in order.
-    Stock { count: usize, tall: Vec<u32> },
+    Stock {
+        count: usize,
+        tall: Vec<u32>,
+    },
     Each(Vec<f32>),
 }
 
@@ -926,10 +927,7 @@ impl Tops {
             },
             Some(_) => Spaced::Each(line_tops(lines, pitch, heading)),
         };
-        Self {
-            lead: TOP,
-            spacing,
-        }
+        Self { lead: TOP, spacing }
     }
 
     /// The stock list's tops.
@@ -1709,7 +1707,10 @@ pub fn activity_cards(
                     .find(|listed| {
                         listed.voice
                             && server(&listed.id) == server(room)
-                            && listed.people.iter().any(|person| person.id == *entry.author)
+                            && listed
+                                .people
+                                .iter()
+                                .any(|person| person.id == *entry.author)
                     })
                     .map(|listed| listed.name.clone()),
                 since,
@@ -2002,8 +2003,10 @@ impl<'a> View<'a> {
                             let column = match look.presence {
                                 Some(yapfast_core::chat::Presence::Idle) => Column::Idle,
                                 Some(yapfast_core::chat::Presence::DoNotDisturb) => Column::Dnd,
-                                Some(yapfast_core::chat::Presence::Online)
-                                | Some(yapfast_core::chat::Presence::Mobile) => Column::Online,
+                                Some(
+                                    yapfast_core::chat::Presence::Online
+                                    | yapfast_core::chat::Presence::Mobile,
+                                ) => Column::Online,
                                 _ => Column::Offline,
                             };
                             let place = at.place.to_string();
@@ -3439,8 +3442,10 @@ impl<'a> View<'a> {
         if let Some(presence) = look.presence
             && matches!(
                 status_style,
-                Some(yapfast_core::themes::lists::StatusStyle::Glyph)
-                    | Some(yapfast_core::themes::lists::StatusStyle::Text)
+                Some(
+                    yapfast_core::themes::lists::StatusStyle::Glyph
+                        | yapfast_core::themes::lists::StatusStyle::Text
+                )
             )
         {
             let (index, words) = match presence {
@@ -3514,15 +3519,13 @@ impl<'a> View<'a> {
             after = after.push(chip);
         }
         if look.owner {
-            let crown_ink = themed
-                .and_then(|rows| rows.crown_ink)
-                .unwrap_or_else(|| {
-                    if theme.bonfire {
-                        rgb(theme.ink(CROWN, 0xce8100))
-                    } else {
-                        CROWN
-                    }
-                });
+            let crown_ink = themed.and_then(|rows| rows.crown_ink).unwrap_or_else(|| {
+                if theme.bonfire {
+                    rgb(theme.ink(CROWN, 0xce8100))
+                } else {
+                    CROWN
+                }
+            });
             let crown = self.cx.look.icon(Icon::Crown, 14, crown_ink);
             after = after.push(Pic::square(crown, 14.0).opacity(opacity));
         }
@@ -3616,14 +3619,7 @@ impl<'a> View<'a> {
             .as_ref()
             .filter(|_| !covered)
             .and_then(|(url, _)| {
-                nameplate(
-                    self.cx,
-                    url,
-                    (face_height, 8.0),
-                    pointed,
-                    selected,
-                    opacity,
-                )
+                nameplate(self.cx, url, (face_height, 8.0), pointed, selected, opacity)
             });
         let (left, right) = themed.and_then(|rows| rows.inset).unwrap_or((8.0, 8.0));
         let mut person = self.cx.person(person).width(Length::Fill);
