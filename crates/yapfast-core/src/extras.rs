@@ -80,7 +80,9 @@ pub fn with_timestamps(text: &str, now: DateTime<Local>) -> Cow<'_, str> {
         let Some(end) = after.find('`') else { break };
         let (said, next) = (&after[..end], &after[end + 1..]);
         // A block's fence is three of them, and nothing in it is a time.
-        let fence = start.checked_sub(1).is_some_and(|at| rest.as_bytes()[at] == b'`')
+        let fence = start
+            .checked_sub(1)
+            .is_some_and(|at| rest.as_bytes()[at] == b'`')
             || next.starts_with('`')
             || said.is_empty();
         match timestamp(said, now).filter(|_| !fence) {
@@ -89,7 +91,7 @@ pub fn with_timestamps(text: &str, now: DateTime<Local>) -> Cow<'_, str> {
                 out.push_str(&stamp);
                 changed = true;
             }
-            None => out.push_str(&rest[..start + 1 + end + 1]),
+            None => out.push_str(&rest[..=(start + 1 + end)]),
         }
         rest = next;
     }
@@ -110,7 +112,8 @@ fn timestamp(said: &str, now: DateTime<Local>) -> Option<String> {
         },
     };
     let (hours, minutes) = clock.split_once(':')?;
-    let digits = |text: &str| (1..=2).contains(&text.len()) && text.bytes().all(|b| b.is_ascii_digit());
+    let digits =
+        |text: &str| (1..=2).contains(&text.len()) && text.bytes().all(|b| b.is_ascii_digit());
     if !digits(hours) || minutes.len() != 2 || !digits(minutes) {
         return None;
     }
@@ -169,7 +172,10 @@ pub fn anonymous(name: &str) -> String {
     // `archive.tar.gz` keeps both of its.
     let kind = match name.to_ascii_lowercase().rfind(".tar.") {
         Some(at) => name.get(at..),
-        None => name.rfind('.').filter(|at| *at > 0).and_then(|at| name.get(at..)),
+        None => name
+            .rfind('.')
+            .filter(|at| *at > 0)
+            .and_then(|at| name.get(at..)),
     };
     hidden.push_str(kind.unwrap_or_default());
     hidden
@@ -186,14 +192,17 @@ pub fn message_links(text: &str) -> Vec<(String, String, String)> {
         "https://ptb.discordapp.com/channels/",
         "https://canary.discordapp.com/channels/",
     ];
-    let id = |part: &str| (17..=20).contains(&part.len()) && part.bytes().all(|b| b.is_ascii_digit());
+    let id =
+        |part: &str| (17..=20).contains(&part.len()) && part.bytes().all(|b| b.is_ascii_digit());
     let mut found = Vec::new();
-    for word in text.split(|c: char| c.is_whitespace() || matches!(c, '<' | '>' | '(' | ')' | '|')) {
+    for word in text.split(|c: char| c.is_whitespace() || matches!(c, '<' | '>' | '(' | ')' | '|'))
+    {
         let Some(path) = HOSTS.iter().find_map(|host| word.strip_prefix(host)) else {
             continue;
         };
         let mut parts = path.split('/');
-        let (Some(guild), Some(channel), Some(message)) = (parts.next(), parts.next(), parts.next())
+        let (Some(guild), Some(channel), Some(message)) =
+            (parts.next(), parts.next(), parts.next())
         else {
             continue;
         };
@@ -219,14 +228,29 @@ mod tests {
     fn a_time_in_backticks_becomes_a_timestamp() {
         let now = Local.with_ymd_and_hms(2026, 6, 10, 15, 0, 0).unwrap();
         let at = |day, hours, minutes| {
-            let at = Local.with_ymd_and_hms(2026, 6, day, hours, minutes, 0).unwrap();
+            let at = Local
+                .with_ymd_and_hms(2026, 6, day, hours, minutes, 0)
+                .unwrap();
             format!("<t:{}:t>", at.timestamp())
         };
         let said = |text| with_timestamps(text, now).into_owned();
-        assert_eq!(said("see you at `10:30 PM`!"), format!("see you at {}!", at(10, 22, 30)));
-        assert_eq!(said("`22:30` or `9:05am`"), format!("{} or {}", at(10, 22, 30), at(11, 9, 5)));
+        assert_eq!(
+            said("see you at `10:30 PM`!"),
+            format!("see you at {}!", at(10, 22, 30))
+        );
+        assert_eq!(
+            said("`22:30` or `9:05am`"),
+            format!("{} or {}", at(10, 22, 30), at(11, 9, 5))
+        );
         assert_eq!(said("`12:15 am`"), at(11, 0, 15));
-        for same in ["`25:00`", "`let x = 1`", "10:30 PM", "```\n10:30\n```", "`13:00 PM`", "a ` b"] {
+        for same in [
+            "`25:00`",
+            "`let x = 1`",
+            "10:30 PM",
+            "```\n10:30\n```",
+            "`13:00 PM`",
+            "a ` b",
+        ] {
             assert_eq!(said(same), same);
         }
     }
