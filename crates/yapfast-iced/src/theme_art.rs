@@ -1548,9 +1548,9 @@ fn bake<'o>(
                 let step = (u64::from(side) << 16) / span as u64;
                 let source =
                     |at: usize| (((step / 2 + at as u64 * step) >> 16) as u32).min(side - 1);
-                for tile_y in 0..h.div_ceil(span.max(1)) + 1 {
+                for tile_y in 0..=h.div_ceil(span.max(1)) {
                     let top = (tile_y as f32 * side as f32 * scale).round() as usize;
-                    for tile_x in 0..w.div_ceil(span.max(1)) + 1 {
+                    for tile_x in 0..=w.div_ceil(span.max(1)) {
                         let left = (tile_x as f32 * side as f32 * scale).round() as usize;
                         for y in top..(top + span).min(h) {
                             let sy = source(y - top);
