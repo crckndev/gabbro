@@ -309,7 +309,7 @@ impl Session {
                     };
                 }
                 if !yapfast_plugin_api::assets::AssetKind::sniff(&bytes)
-                    .is_some_and(|kind| kind.is_picture())
+                    .is_some_and(yapfast_plugin_api::assets::AssetKind::is_picture)
                 {
                     return HostReturn::Error {
                         message: "those bytes aren't a PNG, JPEG, GIF or WebP picture".to_owned(),
