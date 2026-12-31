@@ -244,7 +244,7 @@ fn a_decorate_request_names_the_row_above_and_the_groups_start() {
     assert_eq!(changed.previous_author, "7");
     let notice = ChatMessage {
         notice: Some(crate::chat::Notice {
-            kind: crate::chat::NoticeKind::Joined,
+            kind: crate::chat::NoticeKind::Joined(None),
             text: "joined the server.".into(),
         }),
         ..said("d:5", "9", 1_000)
