@@ -2287,9 +2287,7 @@ fn saved_card<'a>(app: &'a App, ping: &'a MentionRow, jump: Message) -> Element<
     let under = match ping.due_ms {
         Some(due) => {
             let now = yapfast_core::clock::now_ms() / 1000;
-            let at =
-                yapfast_core::clock::sent(due / 1000, now, app.layout.prefs.twelve_hour(), false);
-            at
+            yapfast_core::clock::sent(due / 1000, now, app.layout.prefs.twelve_hour(), false)
         }
         None => ping.place.clone(),
     };
