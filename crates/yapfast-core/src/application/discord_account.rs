@@ -867,7 +867,7 @@ impl Application {
 
     /// Bookmarks the message `item`, reminds of it, or lets either go.
     pub(super) fn save_message(
-        &mut self,
+        &self,
         item: String,
         change: crate::chat::SaveChange,
     ) -> Vec<Effect> {
