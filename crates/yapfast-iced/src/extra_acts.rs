@@ -231,7 +231,7 @@ pub fn save_all(app: &App, item: String) -> Task<Message> {
                 .await
                 .map(|folder| folder.path().to_owned())
         },
-        move |folder| Message::Image(crate::image_viewer::Event::SavedAll(item.clone(), folder)),
+        move |folder| Message::Image(crate::image_viewer::Event::SavedAll(item, folder)),
     )
 }
 
