@@ -1,7 +1,7 @@
 [package]
 name = "gabbro"
 default-run = "gabbro"
-version = "0.5.1"
+version = "0.5.2"
 edition = "2024"
 rust-version = "1.100"
 publish = false
@@ -62,7 +62,7 @@ discord = ["yapfast-core/discord", "yapfast-core/default"]
 # links, starting at sign-in, updates, the icon, pasted and copied pictures
 # and keybinds. Without it the program has only the commands that need no
 # window.
-desktop = ["discord", "dep:yapfast-iced", "dep:raw-window-handle", "dep:resvg", "dep:ksni", "dep:zbus", "dep:windows-sys", "dep:windows", "dep:reqwest", "dep:rustls", "dep:sha2", "dep:minisign-verify", "dep:wayland-client", "dep:wayland-backend", "dep:wayland-protocols", "dep:arboard", "dep:image", "dep:tempfile", "dep:wl-clipboard-rs", "dep:smithay-clipboard", "dep:x11rb", "dep:futures-util", "dep:winit"]
+desktop = ["discord", "dep:yapfast-iced", "dep:raw-window-handle", "dep:resvg", "dep:ksni", "dep:zbus", "dep:windows-sys", "dep:windows", "dep:reqwest", "dep:rustls", "dep:sha2", "dep:minisign-verify", "dep:zip", "dep:wayland-client", "dep:wayland-backend", "dep:wayland-protocols", "dep:arboard", "dep:image", "dep:tempfile", "dep:wl-clipboard-rs", "dep:smithay-clipboard", "dep:x11rb", "dep:futures-util", "dep:winit"]
 # The plugin system, on by default: the registry, the permissions and the
 # network gate, the bridge to the `yapfast-plugins` helper, and the window's
 # plugins and plugin-settings screens. `--no-plugins` turns it off for one run,
@@ -90,6 +90,8 @@ rustls = { workspace = true, optional = true }
 sha2 = { workspace = true, optional = true }
 # Checks the minisign signature on those sums, with the keys in packaging/keys.
 minisign-verify = { version = "0.3", optional = true }
+# Unpacks a downloaded release over a portable copy on Windows.
+zip = { version = "9.10", default-features = false, features = ["deflate-flate2"], optional = true }
 # The window's handles, which bringing it forward, following a drag over it
 # and its icon on Windows act on; the version winit's are.
 raw-window-handle = { version = "0.6.2", optional = true }

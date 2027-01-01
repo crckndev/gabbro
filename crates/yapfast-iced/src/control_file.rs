@@ -10,7 +10,8 @@
 //! (a file for the next message), `pick KIND PATH` (a picture for a profile
 //! or a server's settings), `theme ID` (a theme, built in or custom, as
 //! Appearance chooses it), `join GUILD CHANNEL` (a voice channel, or a DM's
-//! call with `@me`), `leave`, `mute` and `unmute`, `share KIND ID HEIGHT FPS`
+//! call with `@me`), `leave`, `mute`, `unmute` and `hush` (deafened), `watch USER`
+//! (their stream), `share KIND ID HEIGHT FPS`
 //! (`screen`, `window` or `pattern`, by the id the share menu lists it with),
 //! `unshare`, `menu` (the share menu) and `sources` (what it lists, to the log).
 
@@ -110,6 +111,7 @@ pub fn parse(command: &str) -> Command {
         "leave" => Command::Act(Action::Voice(voice::Command::Leave)),
         "mute" => Command::Act(Action::Voice(voice::Command::Mute(true))),
         "unmute" => Command::Act(Action::Voice(voice::Command::Mute(false))),
+        "hush" => Command::Act(Action::Voice(voice::Command::Deafen(true))),
         "unshare" => Command::Act(Action::Voice(voice::Command::StopLive)),
         "menu" => Command::ShareMenu,
         "sources" => Command::Sources,
@@ -118,6 +120,8 @@ pub fn parse(command: &str) -> Command {
                 let (guild, channel) = rest.split_once(' ').unwrap_or_default();
                 let room = yapfast_core::discord::room_id(guild, channel);
                 Command::Act(Action::Voice(voice::Command::Join(room)))
+            } else if let Some(user) = command.strip_prefix("watch ") {
+                Command::Act(Action::Voice(voice::Command::Watch(user.to_owned())))
             } else if let Some(rest) = command.strip_prefix("share ") {
                 share(rest).unwrap_or(Command::Unknown)
             } else if let Some(path) = command.strip_prefix("stage ") {

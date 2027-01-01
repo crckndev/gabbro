@@ -144,6 +144,8 @@ pub enum Event {
     /// The window's memory is due to be given back.
     Release,
     TrayVoiceExpired,
+    /// The Notifications page's button.
+    TestNotification,
     /// Still minimized after a pause.
     MinimizedFor(u64),
     /// The zoom level's note is due to go.
@@ -242,7 +244,7 @@ impl App {
             );
         }
         // Once at start with the check on.
-        if self.layout.prefs.check_for_updates {
+        if crate::updates::looks(&self.layout.prefs) {
             crate::updates::look_for_updates(self, true);
         }
         let heard = Task::run(
@@ -316,6 +318,10 @@ impl App {
                 Task::none()
             }
             Event::TrayVoiceExpired => self.shell_sync(),
+            Event::TestNotification => {
+                self.test_notification();
+                Task::none()
+            }
             Event::Release => {
                 if self.shell.window.is_none() {
                     desktop::desktop().release_memory();
@@ -686,6 +692,10 @@ impl App {
                 if room == ABOUT {
                     return Task::batch([open, crate::updates::open_about(self)]);
                 }
+                // A test's is of no conversation.
+                if room.is_empty() {
+                    return open;
+                }
                 let closed = self.close_settings();
                 self.client.dispatch(Action::OpenChat(room));
                 Task::batch([open, closed, self.sync()])
@@ -874,13 +884,21 @@ impl App {
             return Task::none();
         }
         self.shell.minimized = false;
-        self.focus_changed(true);
+        // Made hidden, or behind what's in use, it has no focus to lose.
+        self.focus_changed(desktop::desktop().in_front().unwrap_or(true));
+        let shown = Task::future(async {
+            // Its first picture is drawn by then.
+            tokio::time::sleep(Duration::from_millis(120)).await;
+            desktop::desktop().window_shown();
+        })
+        .discard();
         #[cfg(windows)]
         {
             self.shell.taskbar_unread = Some((id, self.desktop_badge()));
         }
         let token = self.shell.token.take();
         let mut tasks = vec![
+            shown,
             self.activate(id, token),
             self.open_pending_link(),
             crate::window_bar::read_window_state(self),
@@ -1180,7 +1198,11 @@ impl App {
     /// compositors answer by focusing the window and switching to its
     /// workspace.
     fn alert(&mut self, mut alert: Alert) -> Task<Message> {
-        let focused = self.shell.focused;
+        // As the system says, where it does: thinking itself in front, the
+        // window would keep every notification back.
+        let focused = desktop::desktop()
+            .in_front()
+            .unwrap_or(self.shell.focused);
         let reading = focused && self.client.state().selected.as_ref() == Some(&alert.room);
         // Streamer mode may keep notifications back, or let them say only
         // that something came, and may silence their sounds.
@@ -1248,6 +1270,26 @@ impl App {
             }
         }
         task
+    }
+
+    /// A notification to see that they come, whatever is in front.
+    pub(crate) fn test_notification(&self) {
+        if let Some(notifier) = &self.shell.notifier {
+            notifier.show(
+                Alert {
+                    room: String::new(),
+                    title: tr("Gabbro").into(),
+                    body: tr("Notifications work. This is what one looks like.").into(),
+                    picture: None,
+                    call: false,
+                    mention: false,
+                    quiet: false,
+                    volume: None,
+                    plugin: None,
+                },
+                true,
+            );
+        }
     }
 
     /// Opens a Discord link a start handed over, once Discord is online and

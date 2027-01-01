@@ -49,12 +49,16 @@ pub enum Target {
         program: PathBuf,
         download_dir: PathBuf,
     },
+    /// The program at this path, in a folder somebody unpacked on Windows.
+    Portable { asset: Asset, program: PathBuf },
 }
 
 impl Target {
     pub fn asset(&self) -> &Asset {
         match self {
-            Target::AppImage { asset, .. } | Target::Installer { asset, .. } => asset,
+            Target::AppImage { asset, .. }
+            | Target::Installer { asset, .. }
+            | Target::Portable { asset, .. } => asset,
         }
     }
 
@@ -66,6 +70,10 @@ impl Target {
                 .unwrap_or_else(|| Path::new("."))
                 .to_owned(),
             Target::Installer { download_dir, .. } => download_dir.clone(),
+            // Beside the program, so each file is renamed on one disk.
+            Target::Portable { program, .. } => {
+                program.parent().unwrap_or_else(|| Path::new(".")).to_owned()
+            }
         }
     }
 
@@ -75,7 +83,7 @@ impl Target {
         let folder = self.staging_dir();
         std::fs::create_dir_all(&folder)?;
         let suffix = match self {
-            Target::AppImage { .. } => ".part",
+            Target::AppImage { .. } | Target::Portable { .. } => ".part",
             Target::Installer { .. } => ".exe",
         };
         remove_stale_staging(&folder, suffix);
@@ -165,6 +173,7 @@ pub fn target_for(
         Source::AppImage if cfg!(target_arch = "x86_64") => "-x86_64.AppImage",
         Source::AppImage if cfg!(target_arch = "aarch64") => "-aarch64.AppImage",
         Source::Installer if cfg!(target_arch = "x86_64") => "-windows-x64-setup.exe",
+        Source::Other if cfg!(all(windows, target_arch = "x86_64")) => PORTABLE,
         Source::AppImage | Source::Installer => {
             return Err(tr("There's no download for your system yet.").into());
         }
@@ -184,6 +193,7 @@ pub fn target_for(
             Source::Installer => {
                 tr("There's no Windows installer for this version yet.").to_owned()
             }
+            Source::Other => tr("There's no Windows download for this version yet.").to_owned(),
             _ => tr("There's no AppImage for this version yet.").to_owned(),
         })?
         .clone();
@@ -204,6 +214,12 @@ pub fn target_for(
             let folder = program.parent().ok_or(tr("Gabbro has no folder."))?;
             if !writable(folder) {
                 return Err(tr("Gabbro can't write to its own folder.").into());
+            }
+            if source == Source::Other {
+                return Ok(Target::Portable {
+                    asset,
+                    program: program.to_path_buf(),
+                });
             }
             Ok(Target::Installer {
                 asset,
@@ -230,6 +246,169 @@ pub fn target(release: &Release) -> Result<Target, String> {
         source = Source::Installer;
     }
     target_for(release, source, &program, appimage.as_deref(), FLAVOUR)
+}
+
+/// How the release's portable Windows file ends.
+const PORTABLE: &str = "-windows-x64.zip";
+
+/// What a program replaced while it runs is called until the next start:
+/// Windows lets a running one be renamed, not written over.
+const REPLACED: &str = "replaced";
+
+/// Removes what the last update of this portable copy left: the programs it
+/// replaced, which were still running then.
+pub fn clean_up() {
+    let Some(folder) = std::env::current_exe()
+        .ok()
+        .and_then(|program| program.parent().map(Path::to_owned))
+    else {
+        return;
+    };
+    let Ok(entries) = std::fs::read_dir(folder) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.extension().is_some_and(|ending| ending == REPLACED)
+            && path
+                .file_stem()
+                .is_some_and(|stem| stem.to_string_lossy().ends_with(".exe"))
+        {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
+/// The most a release's files take unpacked: several times what they do.
+const UNPACKED_MOST: u64 = 2 << 30;
+
+/// Unpacks the release's ZIP at `archive` into `folder`, without the folder
+/// its files are in there. Names that lead out of it are refused.
+fn unpack(archive: &Path, folder: &Path) -> Result<Vec<PathBuf>, String> {
+    let broken = |error: &dyn std::fmt::Display| {
+        i18n::fill(tr("The update couldn't be unpacked: {}"), &[&error.to_string()])
+    };
+    let file = std::fs::File::open(archive).map_err(|error| broken(&error))?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| broken(&error))?;
+    let (mut files, mut left) = (Vec::new(), UNPACKED_MOST);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index).map_err(|error| broken(&error))?;
+        if entry.is_dir() {
+            continue;
+        }
+        let name = entry
+            .enclosed_name()
+            .ok_or_else(|| broken(&"a file's name leads elsewhere"))?;
+        let inner: PathBuf = name.components().skip(1).collect();
+        if inner.as_os_str().is_empty() {
+            continue;
+        }
+        let to = folder.join(&inner);
+        if let Some(parent) = to.parent() {
+            std::fs::create_dir_all(parent).map_err(|error| broken(&error))?;
+        }
+        let mut out = std::fs::File::create(&to).map_err(|error| broken(&error))?;
+        let wrote = std::io::copy(&mut std::io::Read::take(&mut entry, left), &mut out)
+            .map_err(|error| broken(&error))?;
+        left = left
+            .checked_sub(wrote)
+            .filter(|left| *left > 0)
+            .ok_or_else(|| broken(&"it's too large"))?;
+        files.push(inner);
+    }
+    Ok(files)
+}
+
+/// Puts `files`, unpacked in `from`, in place in `folder`. A program goes
+/// aside under another name first, so one that runs goes on, and comes back
+/// if a later file can't be put in place.
+fn put_in_place(from: &Path, folder: &Path, files: &[PathBuf]) -> Result<(), String> {
+    let mut aside: Vec<(PathBuf, PathBuf)> = Vec::new();
+    let mut put = || -> std::io::Result<()> {
+        // The programs last: with the rest in place, they're what counts.
+        let program = |file: &PathBuf| file.extension().is_some_and(|ending| ending == "exe");
+        for file in files
+            .iter()
+            .filter(|file| !program(file))
+            .chain(files.iter().filter(|file| program(file)))
+        {
+            let to = folder.join(file);
+            if let Some(parent) = to.parent() {
+                std::fs::create_dir_all(parent)?;
+            }
+            if program(file) && to.exists() {
+                let mut old = to.clone().into_os_string();
+                old.push(".");
+                old.push(REPLACED);
+                let old = PathBuf::from(old);
+                let _ = std::fs::remove_file(&old);
+                std::fs::rename(&to, &old)?;
+                aside.push((old, to.clone()));
+            }
+            std::fs::rename(from.join(file), &to)?;
+        }
+        Ok(())
+    };
+    let done = put();
+    if done.is_err() {
+        for (old, to) in aside.iter().rev() {
+            let _ = std::fs::remove_file(to);
+            let _ = std::fs::rename(old, to);
+        }
+    }
+    done.map_err(|error| {
+        i18n::fill(tr("The update couldn't be put in place: {}"), &[&error.to_string()])
+    })
+}
+
+/// Whether the new program starts at all here: it says its version.
+fn answers(program: &Path) -> Result<(), String> {
+    let mut command = std::process::Command::new(program);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    let mut child = command
+        .arg("--version")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .map_err(|error| i18n::fill(tr("The new version wouldn't start: {}."), &[&error]))?;
+    let started = std::time::Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) if status.success() => return Ok(()),
+            Ok(Some(_)) => return Err(tr("The new version didn't pass its start-up check.").into()),
+            // Windows looks through a new program before it runs.
+            Ok(None) if started.elapsed() > std::time::Duration::from_secs(60) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(tr("The new version's start-up check took too long.").into());
+            }
+            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(50)),
+            Err(error) => return Err(error.to_string()),
+        }
+    }
+}
+
+/// Unpacks a portable release beside the program, tries it and puts it in
+/// place.
+fn replace_portable(archive: &Path, program: &Path) -> Result<(), String> {
+    let folder = program.parent().ok_or(tr("Gabbro has no folder."))?;
+    let name = program.file_name().ok_or(tr("Gabbro has no folder."))?;
+    let unpacked = tempfile::Builder::new()
+        .prefix(STAGING_PREFIX)
+        .tempdir_in(folder)
+        .map_err(|error| error.to_string())?;
+    let files = unpack(archive, unpacked.path())?;
+    if !files.iter().any(|file| file.as_os_str() == name) {
+        return Err(tr("The update has no program in it.").into());
+    }
+    answers(&unpacked.path().join(name))?;
+    put_in_place(unpacked.path(), folder, &files)
 }
 
 /// Whether a file can be made in `folder`.
@@ -438,8 +617,7 @@ fn smoke_test(program: &Path) -> Result<(), String> {
 /// What [`prepare`] left ready, for the program to finish once it has quit.
 #[derive(Debug)]
 pub enum Prepared {
-    /// The AppImage was replaced; start this file.
-    #[cfg_attr(not(unix), allow(dead_code, reason = "only Unix replaces an AppImage"))]
+    /// The program was replaced; start this file.
     Replaced(PathBuf),
     /// The installer is checked and waiting; running it replaces the program.
     Installer {
@@ -503,6 +681,17 @@ pub async fn prepare(
                 let _ = (runtime, current);
                 Err(tr("AppImages are for Linux.").into())
             }
+        }
+        Target::Portable { program, .. } => {
+            progress.stage(Stage::Testing)?;
+            let (archive, program) = (part.to_path_buf(), program.clone());
+            let place = program.clone();
+            runtime
+                .spawn_blocking(move || replace_portable(&archive, &place))
+                .await
+                .map_err(|_| tr("The update stopped partway.").to_owned())??;
+            progress.stage(Stage::Installing)?;
+            Ok(Prepared::Replaced(program))
         }
         Target::Installer { program, .. } => {
             progress.stage(Stage::Installing)?;
@@ -582,6 +771,89 @@ pub fn run_installer(_: &Path, _: &Path, _: &[String]) -> Result<(), String> {
 mod tests {
     use super::*;
     use crate::update::Version;
+
+    /// A ZIP as a release's, its files in a folder.
+    fn zipped(files: &[(&str, &[u8])], to: &Path) {
+        let mut archive = zip::ZipWriter::new(std::fs::File::create(to).unwrap());
+        for (name, bytes) in files {
+            archive
+                .start_file(*name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            archive.write_all(bytes).unwrap();
+        }
+        archive.finish().unwrap();
+    }
+
+    #[test]
+    fn a_portable_copys_files_are_replaced_and_its_running_program_goes_aside() {
+        let folder = tempfile::tempdir().unwrap();
+        let (there, new) = (folder.path().join("there"), folder.path().join("new"));
+        std::fs::create_dir_all(&there).unwrap();
+        for (name, bytes) in [("gabbro.exe", "old"), ("LICENSE.txt", "old"), ("mine.txt", "mine")] {
+            std::fs::write(there.join(name), bytes).unwrap();
+        }
+        let archive = folder.path().join("release.zip");
+        zipped(
+            &[
+                ("Gabbro/gabbro.exe", b"new"),
+                ("Gabbro/LICENSE.txt", b"new"),
+                ("Gabbro/licenses/a/MIT.txt", b"new"),
+            ],
+            &archive,
+        );
+        let files = unpack(&archive, &new).unwrap();
+        assert_eq!(files.len(), 3);
+        put_in_place(&new, &there, &files).unwrap();
+        let read = |name: &str| std::fs::read_to_string(there.join(name)).unwrap();
+        assert_eq!(read("gabbro.exe"), "new");
+        assert_eq!(read("gabbro.exe.replaced"), "old", "it may still run");
+        assert_eq!(read("LICENSE.txt"), "new");
+        assert_eq!(read("licenses/a/MIT.txt"), "new");
+        assert_eq!(read("mine.txt"), "mine", "what isn't Gabbro's stays");
+
+        // A file that can't be put in place leaves the old program.
+        let missing = [PathBuf::from("gabbro.exe"), PathBuf::from("gone.exe")];
+        std::fs::write(new.join("gabbro.exe"), "newer").unwrap();
+        assert!(put_in_place(&new, &there, &missing).is_err());
+        assert_eq!(read("gabbro.exe"), "new");
+    }
+
+    /// From the ZIP to the new program in place, which has to start first:
+    /// Windows' own curl stands in for it, as it says its version too.
+    #[cfg(windows)]
+    #[test]
+    fn a_portable_copy_takes_only_a_program_that_starts() {
+        let curl = Path::new(r"C:\Windows\System32\curl.exe");
+        let Ok(works) = std::fs::read(curl) else { return };
+        let folder = tempfile::tempdir().unwrap();
+        let program = folder.path().join("gabbro.exe");
+        std::fs::write(&program, "old").unwrap();
+        let archive = folder.path().join("release.zip");
+        zipped(&[("Gabbro/gabbro.exe", b"no program")], &archive);
+        assert!(replace_portable(&archive, &program).is_err());
+        assert_eq!(std::fs::read(&program).unwrap(), b"old");
+
+        zipped(&[("Gabbro/gabbro.exe", &works)], &archive);
+        replace_portable(&archive, &program).unwrap();
+        assert_eq!(std::fs::read(&program).unwrap(), works);
+        let left: Vec<_> = std::fs::read_dir(folder.path())
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .filter(|name| name.to_string_lossy().starts_with(STAGING_PREFIX))
+            .collect();
+        assert!(left.is_empty(), "nothing half done stays: {left:?}");
+    }
+
+    #[test]
+    fn an_update_never_writes_outside_its_folder() {
+        let folder = tempfile::tempdir().unwrap();
+        let archive = folder.path().join("release.zip");
+        zipped(&[("Gabbro/../../out.txt", b"x")], &archive);
+        let into = folder.path().join("a").join("b");
+        let unpacked = unpack(&archive, &into);
+        assert!(unpacked.is_err() || unpacked.unwrap().is_empty());
+        assert!(!folder.path().join("out.txt").exists() && !folder.path().join("a/out.txt").exists());
+    }
     use yapfast_core::runtime::BackgroundRuntime;
 
     #[test]
@@ -697,7 +969,13 @@ mod tests {
             target_for(&release, source, &program, Some(&app), "").expect_err("not updated here")
         };
         assert!(reason(Source::Manager("Scoop")).contains("Scoop"));
-        assert!(reason(Source::Other).contains("can't update itself"));
+        if cfg!(all(windows, target_arch = "x86_64")) {
+            let target = target_for(&release, Source::Other, &program, None, "").unwrap();
+            assert_eq!(target.asset().name, "Gabbro-0.4.1-windows-x64.zip");
+            assert_eq!(target.staging_dir(), folder.path());
+        } else {
+            assert!(reason(Source::Other).contains("can't update itself"));
+        }
         if !cfg!(any(target_arch = "x86_64", target_arch = "aarch64")) {
             return;
         }
@@ -714,10 +992,12 @@ mod tests {
                 .contains("path")
         );
         // An installed program needs the installer's uninstaller beside it.
-        assert!(
-            reason(Source::Installer).contains("can't update itself"),
-            "no uninstaller"
-        );
+        if !cfg!(windows) {
+            assert!(
+                reason(Source::Installer).contains("can't update itself"),
+                "no uninstaller"
+            );
+        }
         if !cfg!(target_arch = "x86_64") {
             return;
         }

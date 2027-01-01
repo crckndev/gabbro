@@ -137,6 +137,30 @@ mod tests {
     }
 
     /// The keys a release build carries, which the tests above don't use.
+    /// Before a release is posted: YAPFAST_SIGNED names its `SHA256SUMS.txt`,
+    /// signed beside it, and YAPFAST_SIGNED_TAG its tag.
+    #[test]
+    #[ignore = "checks a release named by YAPFAST_SIGNED"]
+    fn a_release_to_post_is_signed_with_the_built_in_key() {
+        let sums = std::env::var("YAPFAST_SIGNED").unwrap();
+        let tag = std::env::var("YAPFAST_SIGNED_TAG").unwrap();
+        let release = Release {
+            version: crate::update::Version::parse(&tag).unwrap(),
+            tag,
+            page: String::new(),
+            notes: String::new(),
+            assets: Vec::new(),
+        };
+        let keys = Keys {
+            stable: &[include_str!("../../packaging/keys/stable.pub")],
+            nightly: &[],
+        };
+        let signature = std::fs::read_to_string(format!("{sums}.minisig")).unwrap();
+        let sums = std::fs::read(&sums).unwrap();
+        verify(&keys, &sums, &signature, &release).unwrap();
+        assert!(verify(&keys, b"other", &signature, &release).is_err());
+    }
+
     #[test]
     fn the_built_in_keys_are_keys_and_the_kinds_share_none() {
         let built_in = [

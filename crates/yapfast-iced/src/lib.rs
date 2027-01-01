@@ -172,7 +172,7 @@ use yapfast_iced_kit::tile;
 mod timeline;
 mod typing;
 mod unreads;
-mod updates;
+pub mod updates;
 mod uploads;
 mod video;
 use yapfast_iced_kit::viewer;

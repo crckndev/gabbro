@@ -228,6 +228,18 @@ pub trait Desktop: Send + Sync {
     fn notifier(&self, _root: &Path, _tell: Tell) -> Option<Box<dyn Notifier>> {
         None
     }
+    /// Whether one of this program's windows has the focus, where the desktop
+    /// says; none elsewhere, where the window's own events are all there is.
+    /// A window that opens behind another is never told it has none.
+    fn in_front(&self) -> Option<bool> {
+        None
+    }
+    /// The window shows: what stood in for it while it loaded goes.
+    fn window_shown(&self) {}
+    /// Why the system shows none of Gabbro's notifications, if it says so.
+    fn notifications_blocked(&self) -> Option<&'static str> {
+        None
+    }
     /// Brings a shown window forward with a later start's token.
     fn activate(&self, _window: &dyn iced::window::Window, _token: &str) {}
     /// Asks the desktop to blur what's behind the see-through `window`, with

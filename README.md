@@ -34,13 +34,13 @@ Plugins are built in: a message logger, a call timer, translate and more, each w
 
 **Countdown** sends a timer that counts down for everyone: `;in 10m pizza`, `;in 1h30m movie night`, `;in 3d holiday`.
 
-These aren't in the 0.5.1 download yet, so build from source to use them.
-
 ## Download (Windows)
 
 Get the zip from [Releases](https://github.com/crckndev/gabbro/releases/latest), unzip the whole folder and start
 `gabbro.exe`. It needs 64-bit Windows and a processor with AVX2 (most PCs since about 2015). Windows may warn about
 it, because the program isn't signed.
+
+From 0.5.2 on it updates itself as it starts; Settings, About turns that off.
 
 ## Build it (Windows)
 

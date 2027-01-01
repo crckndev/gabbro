@@ -2745,7 +2745,7 @@ dependencies = [
 
 [[package]]
 name = "gabbro"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "anyhow",
  "arboard",
@@ -2774,6 +2774,7 @@ dependencies = [
  "yapfast-core",
  "yapfast-iced",
  "zbus",
+ "zip",
 ]
 
 [[package]]

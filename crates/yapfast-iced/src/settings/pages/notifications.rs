@@ -5,7 +5,7 @@ use iced::Element;
 
 use super::{Pref, pref};
 use crate::settings::{Card, Key, Page};
-use crate::{app::Message, form};
+use crate::{app::Message, controls, form};
 use yapfast_core::i18n::{self, later, tr};
 
 impl<'a> Page<'a> {
@@ -37,6 +37,25 @@ impl<'a> Page<'a> {
                 .off((!on).then_some(tr("Desktop notifications are off.")))
                 .view(look),
             );
+        // What Windows said of the last one, where it holds them back.
+        let blocked = crate::desktop::desktop().notifications_blocked();
+        overview = overview.push(
+            form::setting(tr("Test Notification"))
+                .hint(match blocked {
+                    Some(why) => i18n::fill(
+                        tr("{} Turn them on in Windows Settings, under System, Notifications."),
+                        &[&tr(why)],
+                    ),
+                    None => tr("Sends one now. If nothing shows up, check Do Not Disturb in Windows Settings.").to_owned(),
+                })
+                .end(controls::action(
+                    theme,
+                    tr("Send"),
+                    controls::Kind::Plain,
+                    on.then_some(Message::Shell(crate::shell::Event::TestNotification)),
+                ))
+                .view(look),
+        );
         if cfg!(windows) {
             overview = overview.push(
                 self.says(

@@ -133,6 +133,7 @@ pub enum Pref {
     ShowIdle(bool),
     HideBlocked(bool),
     CheckUpdates(bool),
+    InstallUpdates(bool),
     Nightlies(bool),
     OpenOnStartup(bool),
     StartMinimized(bool),
@@ -564,6 +565,10 @@ impl Settings {
                 if on {
                     cx.request(Request::LookForUpdates(true));
                 }
+            }
+            Pref::InstallUpdates(on) => {
+                prefs.install_updates = Some(on);
+                cx.keep("install_updates", on);
             }
             Pref::Nightlies(on) => {
                 prefs.update_nightlies = on;

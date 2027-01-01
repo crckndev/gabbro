@@ -471,6 +471,9 @@ pub struct Prefs {
     /// About: looking for releases, nightlies among them, the release
     /// skipped, and the last told of in a notification.
     pub check_for_updates: bool,
+    /// A newer release is put in place as Gabbro starts; none follows the
+    /// build (`crate::updates::AUTO`).
+    pub install_updates: Option<bool>,
     pub update_nightlies: bool,
     pub skipped_update: Option<String>,
     pub announced_update: Option<String>,

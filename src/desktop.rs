@@ -40,6 +40,7 @@ pub struct Shell {
     updates: Arc<Mutex<Updating>>,
     /// Where pasted pictures are saved, until Gabbro closes.
     pasted: Arc<Mutex<Option<tempfile::TempDir>>>,
+    splash: Mutex<Option<crate::splash::Splash>>,
     #[cfg(target_os = "linux")]
     taskbar: Mutex<Option<crate::taskbar::Badge>>,
 }
@@ -74,9 +75,18 @@ impl Shell {
             tell: OnceLock::new(),
             updates: Arc::default(),
             pasted: Arc::default(),
+            splash: Mutex::default(),
             #[cfg(target_os = "linux")]
             taskbar: Mutex::default(),
         })
+    }
+
+    /// The launch window, which goes as the real one shows.
+    pub fn opens_behind(&self, splash: Option<crate::splash::Splash>) {
+        *self
+            .splash
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = splash;
     }
 
     /// The window closed for good. The window keeps this shell until the
@@ -221,6 +231,22 @@ impl yapfast_iced::Desktop for Shell {
         let notifier =
             crate::notify::Notifier::start(Arc::new(move |room| tell(Heard::Opened(room))), root);
         Some(Box::new(Notifier(notifier)))
+    }
+
+    #[cfg(windows)]
+    fn in_front(&self) -> Option<bool> {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            GetForegroundWindow, GetWindowThreadProcessId,
+        };
+        let mut process = 0;
+        // SAFETY: no window gives no process, which stays 0.
+        unsafe { GetWindowThreadProcessId(GetForegroundWindow(), &mut process) };
+        Some(process == std::process::id())
+    }
+
+    #[cfg(windows)]
+    fn notifications_blocked(&self) -> Option<&'static str> {
+        crate::notify::blocked()
     }
 
     fn activate(&self, window: &dyn yapfast_iced::Window, token: &str) {
@@ -383,6 +409,15 @@ impl yapfast_iced::Desktop for Shell {
 
     fn set_discord_links(&self, root: &Path, on: bool) -> Result<(), String> {
         crate::protocol::set_discord_enabled(root, on).map_err(|error| error.to_string())
+    }
+
+    fn window_shown(&self) {
+        drop(
+            self.splash
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .take(),
+        );
     }
 
     fn copy_picture(&self, bytes: Vec<u8>) {

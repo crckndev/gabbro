@@ -21,7 +21,14 @@ pub mod signature;
 
 /// Where Gabbro's releases are listed. Thirty reach the newest stable release
 /// behind a run of nightlies.
-const RELEASES: &str = "https://api.github.com/repos/crckndev/gabbro/releases?per_page=30";
+const RELEASES: &str = match TEST_RELEASES {
+    Some(there) => there,
+    None => "https://api.github.com/repos/crckndev/gabbro/releases?per_page=30",
+};
+
+/// Where a build made to try updating looks instead, over plain HTTP. It's
+/// built in, so nothing on a person's computer can point Gabbro elsewhere.
+const TEST_RELEASES: Option<&str> = option_env!("YAPFAST_TEST_RELEASES");
 
 /// Where a release's page is, for the browser to open: only this project's.
 const PAGES: &str = "https://github.com/crckndev/gabbro/releases/";
@@ -450,20 +457,99 @@ pub(crate) fn client() -> Result<reqwest::Client, String> {
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     reqwest::Client::builder()
         .user_agent(concat!("Gabbro/", env!("CARGO_PKG_VERSION")))
-        .https_only(true)
+        .https_only(TEST_RELEASES.is_none())
         .connect_timeout(std::time::Duration::from_secs(20))
         .read_timeout(std::time::Duration::from_secs(60))
         .build()
         .map_err(|error| error.to_string())
 }
 
+/// How long a start waits for GitHub before it goes on without: an update
+/// that's there is found again at the next.
+const PATIENCE: std::time::Duration = std::time::Duration::from_secs(6);
+
+/// Set for a program an update just started, which doesn't look again: one
+/// that says it's older than it is would update for ever.
+pub const UPDATED: &str = "YAPFAST_UPDATED";
+
+/// Looks for a newer release as Gabbro starts, as Discord's launcher does,
+/// and puts it in place: `say` hears what it's doing, with how far it got.
+/// What to start instead, or nothing to go on with this one, as also when
+/// anything fails.
+pub fn at_start(
+    runtime: &yapfast_core::runtime::BackgroundRuntime,
+    nightlies: bool,
+    say: &(dyn Fn(String, Option<f32>) + Sync),
+) -> Option<install::Prepared> {
+    use install::{Progress, Stage};
+    use yapfast_core::i18n::{self, tr};
+    let build = crate::build_info::current();
+    if build.channel() == Channel::Development || std::env::var_os(UPDATED).is_some() {
+        return None;
+    }
+    say(tr("Checking for updates…").to_owned(), None);
+    let releases = match runtime.block_on(look(PATIENCE)) {
+        Ok(releases) => releases,
+        Err(error) => {
+            tracing::warn!(%error, "could not look for an update");
+            return None;
+        }
+    };
+    let current = Version::parse(build.version())?;
+    let Outcome::Available(release) = decide(&releases, &current, build.channel(), nightlies, None)
+    else {
+        return None;
+    };
+    tracing::info!(from = build.version(), to = release.tag, "updating");
+    let target = install::target(&release)
+        .inspect_err(|why| tracing::warn!(why, "this copy can't be updated"))
+        .ok()?;
+    let client = client().ok()?;
+    let progress = std::sync::Arc::new(Progress::default());
+    let over = std::sync::atomic::AtomicBool::new(false);
+    let prepared = std::thread::scope(|scope| {
+        scope.spawn(|| {
+            while !over.load(std::sync::atomic::Ordering::Relaxed) {
+                let (stage, done) = progress.read();
+                let words = match stage {
+                    Stage::Starting | Stage::Downloading | Stage::Cancelled => {
+                        i18n::fill(tr("Downloading update {} of {}…"), &[&1, &1])
+                    }
+                    Stage::Testing | Stage::Installing => {
+                        i18n::fill(tr("Installing update {} of {}…"), &[&1, &1])
+                    }
+                };
+                say(words, Some(done.unwrap_or(0.0)));
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+        });
+        let prepared = runtime.block_on(install::prepare(
+            runtime,
+            &client,
+            &release,
+            &target,
+            progress.clone(),
+        ));
+        over.store(true, std::sync::atomic::Ordering::Relaxed);
+        prepared
+    });
+    prepared
+        .inspect_err(|error| tracing::warn!(%error, "the update failed; going on with this version"))
+        .ok()
+}
+
 /// Asks GitHub for the releases: one request, with no account or identifier
 /// beyond the program's name and version.
 pub async fn check() -> Result<Vec<Release>, String> {
+    look(std::time::Duration::from_secs(20)).await
+}
+
+/// [`check`], giving up after `wait`.
+async fn look(wait: std::time::Duration) -> Result<Vec<Release>, String> {
     let response = client()?
         .get(RELEASES)
         .header("Accept", "application/vnd.github+json")
-        .timeout(std::time::Duration::from_secs(20))
+        .timeout(wait)
         .send()
         .await
         .and_then(|response| response.error_for_status())

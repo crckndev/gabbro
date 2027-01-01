@@ -23,6 +23,19 @@ use yapfast_core::i18n::{self, tr};
 /// requests an hour without an account.
 pub const EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 
+/// Whether a build updates itself as it starts unless told not to.
+pub const AUTO: bool = true;
+
+/// Whether a start puts a newer release in place by itself.
+pub fn installs(prefs: &crate::layout::Prefs) -> bool {
+    prefs.install_updates.unwrap_or(AUTO)
+}
+
+/// Whether Gabbro looks for releases while it runs.
+pub fn looks(prefs: &crate::layout::Prefs) -> bool {
+    prefs.check_for_updates || installs(prefs)
+}
+
 #[derive(Clone, Debug)]
 pub enum Event {
     /// Six hours went by.
@@ -123,7 +136,7 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
     let choices = update_choices(app);
     match event {
         Event::Due => {
-            if app.layout.prefs.check_for_updates {
+            if looks(&app.layout.prefs) {
                 look_for_updates(app, true);
             }
         }

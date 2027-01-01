@@ -64,6 +64,7 @@ impl<'a> Page<'a> {
             ),
         );
         let look = self.cx.look;
+        let installs = crate::updates::installs(prefs);
         let updates = self
             .card(Card::Updates)
             .push(form::padded(
@@ -90,8 +91,8 @@ impl<'a> Page<'a> {
             )
             .push(
                 form::setting(tr("Install updates automatically"))
-                    .off(Some(tr("Not available yet.")))
-                    .switch(theme, false, None)
+                    .hint(tr("A newer version is downloaded and put in place as Gabbro starts."))
+                    .switch(theme, installs, Some(pref(Pref::InstallUpdates(!installs))))
                     .view(look),
             );
         let ink = crate::theme::rgb(theme.text);

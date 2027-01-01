@@ -39,6 +39,8 @@ mod paste;
 mod protocol;
 #[cfg(windows)]
 mod speech;
+#[cfg(feature = "desktop")]
+mod splash;
 #[cfg(all(feature = "desktop", target_os = "linux"))]
 mod taskbar;
 
@@ -371,10 +373,19 @@ impl Start<'_> {
 /// starts the program again itself. If it can't run, the old program starts
 /// again, which is what the update promised on failure.
 #[cfg(feature = "desktop")]
-fn finish_update(prepared: update::install::Prepared, arguments: &[String]) -> Result<()> {
+fn finish_update(
+    prepared: update::install::Prepared,
+    arguments: &[String],
+    link: Option<&str>,
+) -> Result<()> {
     use update::install::Prepared;
     match prepared {
-        Prepared::Replaced(program) => relaunch_program(&program, arguments, None, None),
+        Prepared::Replaced(program) => {
+            // SAFETY: the process is about to end, and nothing reads its
+            // environment but the program it starts.
+            unsafe { std::env::set_var(update::UPDATED, "1") };
+            relaunch_program(&program, arguments, None, link)
+        }
         Prepared::Installer {
             mut installer,
             program,
@@ -479,13 +490,31 @@ fn launch(
             instance::Start::Handed => return Ok(()),
         }
     };
+    // What Settings keeps of updates, before the window reads them.
+    let kept = |name: &str| {
+        std::fs::read(root.join("layout.json"))
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+            .and_then(|layout| layout.get(name)?.as_bool())
+    };
+    let updates = Updates {
+        install: kept("install_updates").unwrap_or(yapfast_iced::updates::AUTO),
+        nightlies: kept("update_nightlies").unwrap_or(false),
+    };
     let result = crash::run(&root, || {
-        run_desktop(root.clone(), preview, start, instance)
+        run_desktop(root.clone(), preview, start, instance, updates)
     });
     if result.is_err() {
         std::process::exit(1);
     }
     Ok(())
+}
+
+/// What was chosen of updates, as a start needs it.
+#[cfg(feature = "desktop")]
+struct Updates {
+    install: bool,
+    nightlies: bool,
 }
 
 #[cfg(feature = "desktop")]
@@ -494,8 +523,33 @@ fn run_desktop(
     preview: bool,
     start: Start<'_>,
     instance: instance::Instance,
+    updates: Updates,
 ) -> Result<()> {
+    // None for a start in the tray, nor for one that goes on from another.
+    let splash = (!start.background && !preview && std::env::var_os(GPU_FALLBACK_REASON).is_none())
+        .then(splash::Splash::open)
+        .flatten();
+    let say = |words: String, done: Option<f32>| {
+        if let Some(splash) = &splash {
+            splash.say(words, done);
+        }
+    };
+    update::install::clean_up();
     let runtime = start_runtime()?;
+    if updates.install
+        && !preview
+        && let Some(prepared) = update::at_start(&runtime, updates.nightlies, &say)
+    {
+        say(yapfast_core::i18n::tr("Starting…").to_owned(), None);
+        // The new one takes the folder over.
+        drop(instance);
+        let mut arguments = start.restart_arguments();
+        if start.background {
+            arguments.push("--background".to_owned());
+        }
+        return finish_update(prepared, &arguments, start.open_link.as_deref());
+    }
+    say(yapfast_core::i18n::tr("Starting…").to_owned(), None);
     // Before the window maps, as the desktop looks up its icon then.
     #[cfg(target_os = "linux")]
     if !preview {
@@ -510,6 +564,7 @@ fn run_desktop(
     yapfast_core::keep_discord_files(&root);
     let runtime = std::sync::Arc::new(runtime);
     let shell = desktop::Shell::new(runtime.clone(), preview, instance);
+    shell.opens_behind(splash);
     #[cfg(windows)]
     speech::install();
     let ran = yapfast_iced::run(
@@ -542,7 +597,7 @@ fn run_desktop(
     match ran? {
         yapfast_iced::Exit::Closed => Ok(()),
         yapfast_iced::Exit::Update => match shell.take_prepared() {
-            Some(prepared) => finish_update(prepared, &restart),
+            Some(prepared) => finish_update(prepared, &restart, None),
             None => Ok(()),
         },
         // The GPU failed before anything opened the link: the next start does.

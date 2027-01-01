@@ -243,6 +243,18 @@ mod linux {
     }
 }
 
+/// Why Windows shows no toast of Gabbro's, as of the last one: the person's
+/// settings for it or for every app, or a policy.
+#[cfg(windows)]
+static BLOCKED: std::sync::Mutex<Option<&'static str>> = std::sync::Mutex::new(None);
+
+#[cfg(windows)]
+pub fn blocked() -> Option<&'static str> {
+    *BLOCKED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 /// How many toasts a click still reaches Gabbro from: the notification center keeps
 /// as many of an app's.
 #[cfg(windows)]
@@ -310,12 +322,17 @@ mod windows {
     use ::windows::{
         Data::Xml::Dom::XmlDocument,
         Foundation::TypedEventHandler,
-        UI::Notifications::{ToastNotification, ToastNotificationManager, ToastNotifier},
+        UI::Notifications::{
+            NotificationSetting, ToastNotification, ToastNotificationManager, ToastNotifier,
+        },
         core::HSTRING,
     };
     use anyhow::Context;
     use image::ImageEncoder;
-    use yapfast_core::chat::{Alert, Picture};
+    use yapfast_core::{
+        chat::{Alert, Picture},
+        i18n::later,
+    };
 
     use super::{KEPT, Style};
 
@@ -413,7 +430,31 @@ mod windows {
             Ok(())
         }))?;
         notifier.Show(&toast)?;
+        note_blocked(notifier);
         Ok(toast)
+    }
+
+    /// Keeps why Windows won't show toasts, for the Notifications page. It
+    /// says so only once one was sent: before, it knows no such app.
+    fn note_blocked(notifier: &ToastNotifier) {
+        let why = match notifier.Setting() {
+            Ok(NotificationSetting::DisabledForApplication) => {
+                Some(later("Windows has notifications from Gabbro turned off."))
+            }
+            Ok(NotificationSetting::DisabledForUser) => {
+                Some(later("Windows has all notifications turned off."))
+            }
+            Ok(NotificationSetting::DisabledByGroupPolicy) => {
+                Some(later("This PC's rules turn notifications off."))
+            }
+            _ => None,
+        };
+        if let Some(why) = why {
+            tracing::warn!(why, "Windows shows no notifications");
+        }
+        *super::BLOCKED
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = why;
     }
 
     /// The author's picture as a PNG at `path`, for a toast to show.
