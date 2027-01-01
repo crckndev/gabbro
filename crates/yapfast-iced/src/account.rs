@@ -346,7 +346,8 @@ pub fn view_under<'a>(
         .decoration(state.account_decoration.as_deref());
     let face = ctx.face(
         Face::new(account.avatar.as_deref(), &account.name, AVATAR)
-            .decoration(decoration, pointed)
+            // A decoration lies over the ring, which would hide it.
+            .decoration(decoration.filter(|_| !account.speaking), pointed)
             .dot(
                 account
                     .presence
