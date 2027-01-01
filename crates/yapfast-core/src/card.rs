@@ -34,8 +34,8 @@ use windows::{
             Direct3D::{D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_UNKNOWN},
             Direct3D11::{
                 D3D11_BIND_RENDER_TARGET, D3D11_CPU_ACCESS_READ, D3D11_CREATE_DEVICE_BGRA_SUPPORT,
-                D3D11_CREATE_DEVICE_VIDEO_SUPPORT, D3D11_MAP_READ, D3D11_MAPPED_SUBRESOURCE,
-                D3D11_SDK_VERSION, D3D11_TEXTURE2D_DESC, D3D11_USAGE_DEFAULT,
+                D3D11_CREATE_DEVICE_VIDEO_SUPPORT, D3D11_MAP_FLAG_DO_NOT_WAIT, D3D11_MAP_READ, D3D11_MAPPED_SUBRESOURCE,
+                D3D11_SDK_VERSION, D3D11_TEX2D_VPIV, D3D11_TEXTURE2D_DESC, D3D11_USAGE_DEFAULT,
                 D3D11_USAGE_STAGING, D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE,
                 D3D11_VIDEO_PROCESSOR_CONTENT_DESC, D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC,
                 D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC_0, D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC,
@@ -52,7 +52,7 @@ use windows::{
                     DXGI_COLOR_SPACE_YCBCR_STUDIO_G22_LEFT_P601, DXGI_FORMAT,
                     DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_FORMAT_NV12, DXGI_RATIONAL, DXGI_SAMPLE_DESC,
                 },
-                CreateDXGIFactory1, IDXGIAdapter, IDXGIDevice, IDXGIFactory1,
+                CreateDXGIFactory1, DXGI_ERROR_WAS_STILL_DRAWING, IDXGIAdapter, IDXGIDevice, IDXGIFactory1,
             },
             Gdi::{
                 DISPLAY_DEVICE_ACTIVE, DISPLAY_DEVICEW, EnumDisplayDevicesW, EnumDisplayMonitors,
@@ -77,6 +77,9 @@ const NVIDIA: u32 = 0x10de;
 /// How many pictures of a shared screen or window the system may keep: made
 /// but not taken yet, and the one being shown.
 pub const SHARED: i32 = 3;
+
+/// How long a picture may take to come down from a busy card.
+const READ_MOST: Duration = Duration::from_secs(1);
 
 /// A graphics card's Direct3D 11 device, with its video processor.
 pub struct Card {
@@ -161,6 +164,11 @@ impl Card {
         })
     }
 
+    /// The device, for a decoder on it.
+    pub(crate) fn direct(&self) -> &ID3D11Device {
+        &self.device
+    }
+
     /// The device, for an encoder on it.
     pub fn device(&self) -> *mut std::ffi::c_void {
         self.device.as_raw()
@@ -224,10 +232,29 @@ impl Card {
         // rows are read before they're given back.
         unsafe {
             self.context.CopyResource(down, &painter.target);
+            // Asked at once, the driver keeps the processor busy until the
+            // card is done, a millisecond or more each time: sleep instead.
+            self.context.Flush();
             let mut mapped = D3D11_MAPPED_SUBRESOURCE::default();
-            self.context
-                .Map(down, 0, D3D11_MAP_READ, 0, Some(&mut mapped))
-                .context("the card didn't give the picture back")?;
+            let asked = std::time::Instant::now();
+            loop {
+                let given = self.context.Map(
+                    down,
+                    0,
+                    D3D11_MAP_READ,
+                    D3D11_MAP_FLAG_DO_NOT_WAIT.0 as u32,
+                    Some(&mut mapped),
+                );
+                match given {
+                    Err(error)
+                        if error.code() == DXGI_ERROR_WAS_STILL_DRAWING
+                            && asked.elapsed() < READ_MOST =>
+                    {
+                        std::thread::sleep(Duration::from_micros(500));
+                    }
+                    given => break given.context("the card didn't give the picture back")?,
+                }
+            }
             for row in 0..height as usize {
                 let start = mapped
                     .pData
@@ -263,6 +290,21 @@ impl Painter {
     /// libyuv makes every other picture of Gabbro's.
     pub fn for_encoder(card: &Card, from: (u32, u32), to: (u32, u32)) -> Result<Self> {
         Self::new(card, from, to, DXGI_FORMAT_NV12)
+    }
+
+    /// One for a decoded video's pictures, NV12 in the colours libyuv reads
+    /// every other as, which come down with [`Card::read`].
+    pub fn for_video(card: &Card, from: (u32, u32), to: (u32, u32)) -> Result<Self> {
+        let painter = Self::for_eyes(card, from, to)?;
+        // SAFETY: the processor is the card's own.
+        unsafe {
+            card.processing.VideoProcessorSetStreamColorSpace1(
+                &painter.processor,
+                0,
+                DXGI_COLOR_SPACE_YCBCR_STUDIO_G22_LEFT_P601,
+            );
+        }
+        Ok(painter)
     }
 
     /// One whose picture is seen, and comes down with [`Card::read`].
@@ -366,18 +408,33 @@ impl Painter {
 
     /// Draws `picture`, of the size this is for.
     pub fn paint(&self, card: &Card, picture: &Picture) -> Result<()> {
+        self.paint_texture(card, &picture.texture, 0)
+    }
+
+    /// Draws the picture at `index` in `texture`.
+    pub(crate) fn paint_texture(
+        &self,
+        card: &Card,
+        texture: &ID3D11Texture2D,
+        index: u32,
+    ) -> Result<()> {
         let mut view = None;
         let description = D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC {
             FourCC: 0,
             ViewDimension: D3D11_VPIV_DIMENSION_TEXTURE2D,
-            Anonymous: D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC_0::default(),
+            Anonymous: D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC_0 {
+                Texture2D: D3D11_TEX2D_VPIV {
+                    MipSlice: 0,
+                    ArraySlice: index,
+                },
+            },
         };
         // SAFETY: the descriptions and the view outlive the calls that read
         // them; the stream's borrowed view is dropped by hand after.
         unsafe {
             card.video
                 .CreateVideoProcessorInputView(
-                    &picture.texture,
+                    texture,
                     &self.parts,
                     &description,
                     Some(&mut view),

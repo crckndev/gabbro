@@ -70,6 +70,42 @@ pub const DECODES: &[Codec] = if cfg!(all(hevcdec, not(target_arch = "aarch64"))
     &[Codec::Av1, Codec::H264, Codec::Vp8]
 };
 
+/// What this viewer tells Discord it decodes: [`DECODES`], or on a small
+/// computer H264 alone, and VP8, which every client has. The streamer sends
+/// what everyone watching decodes, so that asks for no AV1 or H265, which
+/// take a small processor's whole time and which its graphics chip mostly
+/// doesn't decode; any decodes H264 (`crate::chip`).
+pub fn decodes() -> Vec<Codec> {
+    if small() {
+        tracing::info!("a small computer: streams come as H264");
+        vec![Codec::H264, Codec::Vp8]
+    } else {
+        DECODES.to_vec()
+    }
+}
+
+/// Whether this computer has at most eight threads, or not much over 8 GB
+/// of memory: a laptop that plays games, just.
+fn small() -> bool {
+    if std::thread::available_parallelism().is_ok_and(|threads| threads.get() <= 8) {
+        return true;
+    }
+    #[cfg(windows)]
+    {
+        use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+        const SMALL: u64 = 10 << 30;
+        let mut memory = MEMORYSTATUSEX {
+            dwLength: size_of::<MEMORYSTATUSEX>() as u32,
+            ..Default::default()
+        };
+        // SAFETY: the place written outlives the call and says its size.
+        if unsafe { GlobalMemoryStatusEx(&mut memory) }.is_ok() {
+            return memory.ullTotalPhys <= SMALL;
+        }
+    }
+    false
+}
+
 pub struct Decoder {
     raw: *mut Raw,
     codec: Codec,

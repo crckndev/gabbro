@@ -1477,6 +1477,21 @@ struct Sound {
     controls: channel::Receiver<Control>,
 }
 
+/// How large a stream's picture is written: its own size, or what fits
+/// `maximum`.
+fn shown_size(writer: &Writer, (width, height): (u32, u32), maximum: (u32, u32)) -> (u32, u32) {
+    if writer.fits(width, height) && width <= maximum.0 && height <= maximum.1 {
+        (width, height)
+    } else {
+        fit(width, height, maximum)
+    }
+}
+
+/// How many frames the graphics chip may take without giving a picture,
+/// while none was shown yet, before FFmpeg takes over.
+#[cfg(all(windows, hwenc))]
+const CHIP_TRIES: u32 = 90;
+
 fn show_stream_picture(
     writer: &mut Writer,
     picture: I420<'_>,
@@ -1485,12 +1500,7 @@ fn show_stream_picture(
     scratch: &mut Vec<u8>,
     turned: &mut Vec<u8>,
 ) -> (u32, u32) {
-    let (width, height) = turn.upright(picture.width, picture.height);
-    let size = if writer.fits(width, height) && width <= maximum.0 && height <= maximum.1 {
-        (width, height)
-    } else {
-        fit(width, height, maximum)
-    };
+    let size = shown_size(writer, turn.upright(picture.width, picture.height), maximum);
     writer.write(size.0, size.1, |pixels| {
         picture.to_rgba_turned(scratch, turned, pixels, size, turn);
     });
@@ -1525,7 +1535,7 @@ fn watch(
     stop: &AtomicBool,
     report: &mut dyn FnMut(Report),
 ) -> Result<()> {
-    let mut receiver = StreamReceiver::start(server, crate::decode::DECODES.to_vec())?;
+    let mut receiver = StreamReceiver::start(server, crate::decode::decodes())?;
     let _player = receiver.take_sounds().and_then(|sounds| {
         stream_audio::Player::start(
             sounds,
@@ -1537,6 +1547,15 @@ fn watch(
         .ok()
     });
     let mut decoder: Option<Decoder> = None;
+    // H264 on the graphics chip, until it fails once: then FFmpeg does it.
+    #[cfg(all(windows, hwenc))]
+    let (mut chip, mut chip_works, mut chip_tries) = (
+        None::<crate::chip::Chip>,
+        std::env::var_os("YAPFAST_NO_CHIP").is_none(),
+        0u32,
+    );
+    // For the Stream tab: what decodes, and which codec.
+    let mut playing = ("", "");
     // A frame that doesn't fit scales through this, a picture of the size
     // shown; one that does goes straight into the shared frame.
     let (mut scratch, mut turned) = (vec![], vec![]);
@@ -1564,11 +1583,8 @@ fn watch(
             let milliseconds = now.duration_since(since).as_millis().max(1) as u64;
             let bits = received.video_bytes.saturating_sub(before.video_bytes) * 8;
             report(Report::Receiving(WatchStats {
-                decoder: decoder.as_ref().map_or("", Decoder::engine).to_owned(),
-                codec: decoder
-                    .as_ref()
-                    .map_or("", |decoder| decoder.codec().name())
-                    .to_owned(),
+                decoder: playing.0.to_owned(),
+                codec: playing.1.to_owned(),
                 width: size.0,
                 height: size.1,
                 fps: (u64::from(decoded) * 1000 / milliseconds) as u32,
@@ -1614,11 +1630,78 @@ fn watch(
             }
             (resting, asked) = (false, None);
         }
+        // At the size the window draws it, which is mostly smaller than the
+        // stream's: scaling the picture before it's made RGBA costs less than
+        // the window scaling the RGBA.
+        let most = match writer.wanted() {
+            Some((width, height)) => (width.min(max_width), height.min(max_height)),
+            None => (max_width, max_height),
+        };
+        #[cfg(all(windows, hwenc))]
+        {
+            // A phone's turned picture is FFmpeg's.
+            let upright = frame.orientation.turns == 0 && !frame.orientation.flip;
+            if chip_works && upright && frame.codec == yapfast_discord::rtp::Codec::H264 {
+                if chip.is_none() {
+                    match crate::chip::Chip::new() {
+                        Ok(made) => {
+                            chip = Some(made);
+                            decoder = None;
+                            playing = ("the graphics chip", frame.codec.name());
+                        }
+                        Err(error) => {
+                            tracing::info!(
+                                error = format!("{error:#}"),
+                                "the graphics chip doesn't decode streams here"
+                            );
+                            chip_works = false;
+                        }
+                    }
+                }
+            } else if chip.take().is_some() && !upright {
+                receiver.request_keyframe();
+            }
+            if let Some(on_chip) = &mut chip {
+                let mut shown = on_chip.decode(&frame.data).map(|picture| {
+                    chip_tries = if picture { 0 } else { chip_tries + 1 };
+                    picture
+                });
+                if let Ok(true) = shown {
+                    decoded += 1;
+                    size = on_chip.size();
+                    if waiting.is_none() && writer.unseen() {
+                        continue;
+                    }
+                    let to = shown_size(&writer, size, most);
+                    let mut written = Ok(());
+                    writer.write(to.0, to.1, |pixels| written = on_chip.show(to, pixels));
+                    shown = written.map(|()| true);
+                    if shown.is_ok() && waiting.take().is_some() {
+                        tracing::info!(width = to.0, height = to.1, "showing the stream, decoded on the graphics chip");
+                        report(Report::Streaming);
+                    }
+                }
+                let stuck = waiting.is_some() && chip_tries >= CHIP_TRIES;
+                if let Err(error) = &shown {
+                    tracing::warn!(
+                        error = format!("{error:#}"),
+                        "the graphics chip gave up on the stream; the processor goes on"
+                    );
+                }
+                if shown.is_err() || stuck {
+                    (chip, chip_works) = (None, false);
+                    receiver.request_keyframe();
+                }
+                continue;
+            }
+        }
         if decoder
             .as_ref()
             .is_none_or(|decoder| decoder.codec() != frame.codec)
         {
-            decoder = Some(Decoder::new(frame.codec)?);
+            let started = Decoder::new(frame.codec)?;
+            playing = (started.engine(), frame.codec.name());
+            decoder = Some(started);
         }
         let Some(decoder) = decoder.as_mut() else {
             continue;
@@ -1651,13 +1734,6 @@ fn watch(
         if waiting.is_none() && writer.unseen() {
             continue;
         }
-        // At the size the window draws it, which is mostly smaller than the
-        // stream's: scaling the picture before it's made RGBA costs less than
-        // the window scaling the RGBA.
-        let most = match writer.wanted() {
-            Some((width, height)) => (width.min(max_width), height.min(max_height)),
-            None => (max_width, max_height),
-        };
         let (width, height) = show_stream_picture(
             &mut writer,
             picture.i420(),

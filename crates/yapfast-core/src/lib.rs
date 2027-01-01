@@ -22,6 +22,8 @@ pub mod calls;
 pub mod camera;
 #[cfg(all(windows, hwenc))]
 mod card;
+#[cfg(all(windows, hwenc, feature = "discord"))]
+mod chip;
 pub mod chat;
 pub mod cli;
 #[cfg(feature = "discord")]
