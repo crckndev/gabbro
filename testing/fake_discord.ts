@@ -4494,7 +4494,8 @@ function receiveCallCamera(ws: Socket, d: any) {
 
 const recordings = {
   vp8: ivf(readFileSync(new URL("stream-vp8.ivf", fixtures))),
-  h264: annexB(readFileSync(new URL("stream-h264.h264", fixtures))),
+  // For measuring: an H264 file with access unit delimiters, at FAKE_DISCORD_STREAM_FPS.
+  h264: annexB(readFileSync(process.env.FAKE_DISCORD_STREAM ?? new URL("stream-h264.h264", fixtures))),
 };
 /** Bob's recording in H265, for viewers that decode it; an env's video has none. */
 const h265Recording = annexB(readFileSync(new URL("stream-h265.h265", fixtures)), true);
@@ -4594,7 +4595,7 @@ function streamTo(ws: Socket, key: Buffer, ssrc: number, watcher = watchers.get(
   };
   // testing/fixtures' recording goes at 10 frames a second, as tests
   // expect; a camera at 30, and an env's video at the rate it was made at.
-  const fps = camera ? 30 : (watcher.recording?.fps ?? 10);
+  const fps = camera ? 30 : (watcher.recording?.fps ?? Number(process.env.FAKE_DISCORD_STREAM_FPS ?? 10));
   // Which 100 ms of sound comes next: one each tick at 10 frames a second.
   let sound = 0;
   watcher.timer = setInterval(() => {

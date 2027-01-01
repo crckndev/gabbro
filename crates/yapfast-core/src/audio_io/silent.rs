@@ -75,9 +75,20 @@ pub mod microphones {
     pub static BEEPS: AtomicBool = AtomicBool::new(false);
 }
 
+/// Whether the microphones beep: as a test asks, or a run beside the fake
+/// Discord with `YAPFAST_SILENT_AUDIO=beep`, to see who speaks light up.
+fn beeps() -> bool {
+    #[cfg(test)]
+    if microphones::BEEPS.load(std::sync::atomic::Ordering::Relaxed) {
+        return true;
+    }
+    static ASKED: std::sync::LazyLock<bool> =
+        std::sync::LazyLock::new(|| std::env::var("YAPFAST_SILENT_AUDIO").as_deref() == Ok("beep"));
+    *ASKED
+}
+
 /// 440 Hz, a quarter of a second in each 0.4 s, as 16-bit samples of
 /// `format`, `from` its start.
-#[cfg(test)]
 fn beep(bytes: &mut [u8], format: Format, from: u64) {
     let rate = u64::from(format.rate.max(1));
     for (at, frame) in bytes.chunks_mut(format.frame_bytes().max(1)).enumerate() {
@@ -105,7 +116,6 @@ pub struct Input {
     /// When the next read's samples have been heard.
     heard: Instant,
     /// How many frames were read, for the beeps to go on from.
-    #[cfg(test)]
     read: u64,
 }
 
@@ -116,15 +126,13 @@ impl Input {
         Self {
             format,
             heard: Instant::now(),
-            #[cfg(test)]
             read: 0,
         }
     }
 
     pub fn read(&mut self, bytes: &mut [u8]) {
         bytes.fill(0);
-        #[cfg(test)]
-        if microphones::BEEPS.load(std::sync::atomic::Ordering::Relaxed) && !self.format.float {
+        if beeps() && !self.format.float {
             beep(bytes, self.format, self.read);
             self.read += (bytes.len() / self.format.frame_bytes().max(1)) as u64;
         }
